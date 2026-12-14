@@ -110,7 +110,6 @@ local function toast_Release(self)
 	self.AnimInFull:Stop()
 	self.AnimInReduced:Stop()
 	self.AnimOut:Stop()
-	self.Bonus:Hide()
 	self:HideLeaves()
 	self.Dragon:Hide()
 	self.Icon:ClearAllPoints()
@@ -124,7 +123,6 @@ local function toast_Release(self)
 	self.IconText2.Blink:Stop()
 	self.IconText3:ResetText()
 	self.IconText3BG:Hide()
-	self.Skull:Hide()
 	self.Text:ResetText()
 	self.Title:SetText("")
 
@@ -217,12 +215,6 @@ local function constructToast()
 	textBG:SetVertexColor(0, 0, 0)
 	toast.TextBG = textBG
 
-	local bonus = toast:CreateTexture(nil, "BACKGROUND", nil, -7)
-	bonus:SetAtlas("Bonus-ToastBanner", true)
-	bonus:SetPoint("TOPRIGHT", 0, 4)
-	bonus:Hide()
-	toast.Bonus = bonus
-
 	-- .Leaves
 	do
 		local leaves = {}
@@ -308,6 +300,7 @@ local function constructToast()
 	toast.Dragon = dragon
 
 	local iconText1 = addon.AnimatedText:Create(iconParent, "ARTWORK")
+	iconText1:SetPoint("BOTTOMRIGHT", -1, 1)
 	toast.IconText1 = iconText1
 
 	local iconText1BG = iconParent:CreateTexture(nil, "BACKGROUND", nil, 4)
@@ -320,6 +313,7 @@ local function constructToast()
 	toast.IconText1BG = iconText1BG
 
 	local iconText2 = addon.AnimatedText:Create(iconParent, "ARTWORK")
+	iconText2:SetPoint("BOTTOMRIGHT", iconText1, "TOPRIGHT", 0, 2)
 	iconText2:SetAlpha(0)
 	toast.IconText2 = iconText2
 
@@ -352,6 +346,7 @@ local function constructToast()
 	end
 
 	local iconText3 = addon.AnimatedText:Create(iconParent, "ARTWORK")
+	iconText3:SetPoint("TOPLEFT", 1, -1)
 	toast.IconText3 = iconText3
 
 	local iconText3BG = iconParent:CreateTexture(nil, "BACKGROUND", nil, 4)
@@ -362,14 +357,6 @@ local function constructToast()
 	iconText3BG:SetGradient("VERTICAL", {r = 0, g = 0, b = 0, a = 0}, {r = 0, g = 0, b = 0, a = 0.8})
 	iconText3BG:Hide()
 	toast.IconText3BG = iconText3BG
-
-	local skull = iconParent:CreateTexture(nil, "ARTWORK", nil, 2)
-	skull:SetSize(16, 20)
-	skull:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-HEROIC")
-	skull:SetTexCoord(0 / 32, 16 / 32, 0 / 32, 20 / 32)
-	skull:SetPoint("TOPRIGHT", -2, -2)
-	skull:Hide()
-	toast.Skull = skull
 
 	toast.Arrows = addon.Arrows:Create(iconParent)
 

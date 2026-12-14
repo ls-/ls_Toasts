@@ -88,9 +88,6 @@ function P:SetSkin(toast, id)
 	textBG:SetShown(not skin.text_bg.hidden)
 	textBG.isHidden = skin.text_bg.hidden
 
-	-- .Bonus
-	toast.Bonus.isHidden = skin.bonus.hidden
-
 	-- .Leaves
 	toast:SetLeavesVertexColor(unpack(skin.leaves.color))
 
@@ -134,7 +131,6 @@ function P:SetSkin(toast, id)
 	local iconText1 = toast.IconText1
 	iconText1:SetFont(fontPath, fontSize, skin.icon_text_1.flags .. fontSlug)
 	iconText1:SetVertexColor(unpack(skin.icon_text_1.color))
-	iconText1:SetPoint("BOTTOMRIGHT", 0, 1)
 	iconText1:SetJustifyH("RIGHT")
 	iconText1:SetShadowOffset(skin.icon_text_1.shadow and 1 or 0, skin.icon_text_1.shadow and -1 or 0)
 
@@ -142,7 +138,6 @@ function P:SetSkin(toast, id)
 	local iconText2 = toast.IconText2
 	iconText2:SetFont(fontPath, fontSize, skin.icon_text_2.flags .. fontSlug)
 	iconText2:SetVertexColor(unpack(skin.icon_text_2.color))
-	iconText2:SetPoint("BOTTOMRIGHT", iconText1, "TOPRIGHT", 0, 2)
 	iconText2:SetJustifyH("RIGHT")
 	iconText2:SetShadowOffset(skin.icon_text_2.shadow and 1 or 0, skin.icon_text_2.shadow and -1 or 0)
 
@@ -150,12 +145,8 @@ function P:SetSkin(toast, id)
 	local iconText3 = toast.IconText3
 	iconText3:SetFont(fontPath, fontSize, skin.icon_text_3.flags .. fontSlug)
 	iconText3:SetVertexColor(unpack(skin.icon_text_3.color))
-	iconText3:SetPoint("TOPLEFT", 0, -1)
 	iconText3:SetJustifyH("LEFT")
 	iconText3:SetShadowOffset(skin.icon_text_3.shadow and 1 or 0, skin.icon_text_3.shadow and -1 or 0)
-
-	-- .Skull
-	toast.Skull.isHidden = skin.skull.hidden
 
 	-- .Slots
 	local slots = toast.Slots

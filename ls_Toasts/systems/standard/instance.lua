@@ -35,16 +35,18 @@ local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpR
 	end
 
 	if isScenario then
-		if isScenarioBonusComplete and not toast.Bonus.isHidden then
-			toast.Bonus:Show()
+		if isScenarioBonusComplete then
+			toast.IconText3:SetText("|A:recipetoast-icon-star:0:0:0:0|a")
+			toast.IconText3BG:Show()
 		end
 
 		toast.Title:SetText(L["SCENARIO_COMPLETED"])
 
 		soundFile = 31754 -- SOUNDKIT.UI_SCENARIO_ENDING
 	else
-		if subTypeID == LFG_SUBTYPEID_HEROIC and not toast.Skull.isHidden then
-			toast.Skull:Show()
+		if subTypeID == LFG_SUBTYPEID_HEROIC then
+			toast.IconText3:SetText("|A:ui-hud-minimap-guildbanner-heroic-large:0:0:0:0|a")
+			toast.IconText3BG:Show()
 		end
 
 		toast.Title:SetText(L["DUNGEON_COMPLETED"])
@@ -91,16 +93,18 @@ local function Disable()
 end
 
 local function Test()
-	-- dungeon, Wailing Caverns
-	local name, _, subTypeID = GetLFGDungeonInfo(1)
+	-- heroic, Well of Eternity
+	local name, _, subTypeID = GetLFGDungeonInfo(437)
+	local data = C_LFGInfo.GetDungeonInfo(437)
 	if name then
-		Toast_SetUp("INSTANCE_TEST", name, subTypeID, nil, 123456, 123456, 0)
+		Toast_SetUp("INSTANCE_TEST", name, subTypeID, data.iconID, 123456, 123456, 0)
 	end
 
 	-- scenario, Crypt of Forgotten Kings
 	name, _, subTypeID = GetLFGDungeonInfo(504)
+	data = C_LFGInfo.GetDungeonInfo(504)
 	if name then
-		Toast_SetUp("INSTANCE_TEST", name, subTypeID, nil, 123456, 123456, 0, true, true)
+		Toast_SetUp("INSTANCE_TEST", name, subTypeID, data.iconID, 123456, 123456, 0, true, true)
 	end
 end
 

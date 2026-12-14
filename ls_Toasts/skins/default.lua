@@ -26,9 +26,6 @@ E:RegisterSkin("default", {
 	text_bg = {
 		hidden = false,
 	},
-	bonus = {
-		hidden = false,
-	},
 	leaves = {
 		color = {1, 1, 1},
 		points = {
@@ -69,9 +66,6 @@ E:RegisterSkin("default", {
 		color = {1, 1, 1},
 		flags = "OUTLINE",
 		shadow = false,
-	},
-	skull = {
-		hidden = false,
 	},
 	slot = {
 		tex_coords = {4 / 64, 60 / 64, 4 / 64, 60 / 64}
