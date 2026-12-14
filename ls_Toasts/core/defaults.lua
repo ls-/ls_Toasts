@@ -86,6 +86,7 @@ function addon:ResetAnchorPointByID(id)
 		point = "TOPLEFT",
 		x = 26,
 		y = -14,
+		precision = 1,
 	}
 end
 
@@ -132,6 +133,7 @@ D.profile = {
 						point = "TOPLEFT",
 						x = 26,
 						y = -14,
+						precision = 1,
 					},
 				},
 			},
