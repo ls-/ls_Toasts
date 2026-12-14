@@ -101,7 +101,6 @@ end
 local function FollowerToast_SetUp(event, garrisonType, followerTypeID, followerID, name, textureKit, level, quality, isUpgraded)
 	local followerInfo = C_Garrison.GetFollowerInfo(followerID)
 	local followerStrings = GarrisonFollowerOptions[followerTypeID].strings
-	local upgradeTexture = LOOTUPGRADEFRAME_QUALITY_TEXTURES[quality] or LOOTUPGRADEFRAME_QUALITY_TEXTURES[2]
 	local color = ITEM_QUALITY_COLORS[quality]
 	local toast = E:GetToast()
 
@@ -126,10 +125,7 @@ local function FollowerToast_SetUp(event, garrisonType, followerTypeID, follower
 	if isUpgraded then
 		toast:SetBackground("upgrade")
 		toast.Title:SetText(followerStrings.FOLLOWER_ADDED_UPGRADED_TOAST)
-
-		for i = 1, 5 do
-			toast["Arrow" .. i]:SetAtlas(upgradeTexture.arrow, true)
-		end
+		toast.Arrows:SetTextureByQuality(quality)
 	else
 		toast.Title:SetText(followerStrings.FOLLOWER_ADDED_TOAST)
 	end

@@ -75,11 +75,7 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 				soundFile = 51561 -- SOUNDKIT.UI_WARFORGED_ITEM_LOOT_TOAST
 				bgTexture = "upgrade"
 
-				local upgradeTexture = LOOTUPGRADEFRAME_QUALITY_TEXTURES[quality] or LOOTUPGRADEFRAME_QUALITY_TEXTURES[2]
-
-				for i = 1, 5 do
-					toast["Arrow" .. i]:SetAtlas(upgradeTexture.arrow, true)
-				end
+				toast.Arrows:SetTextureByQuality(quality)
 			elseif isLegendary then
 				title = L["ITEM_LEGENDARY"]
 				soundFile = 63971 -- SOUNDKIT.UI_LEGENDARY_LOOT_TOAST

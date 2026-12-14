@@ -14,14 +14,6 @@ local unpack = _G.unpack
 local freeToasts = {}
 local toasts = {}
 
-local ARROWS_CFG = {
-	[1] = {delay = 0,	x = 0},
-	[2] = {delay = 0.1,	x = -8},
-	[3] = {delay = 0.2,	x = 16},
-	[4] = {delay = 0.3,	x = 8},
-	[5] = {delay = 0.4,	x = -16},
-}
-
 -- Slots
 local function slot_OnEnter(self)
 	self:GetParent().AnimOut:Stop()
@@ -102,7 +94,7 @@ local function toastAnimIn_OnFinished(self)
 	local toast = self:GetParent()
 
 	if toast._data.show_arrows then
-		toast.AnimArrows:Play()
+		toast.Arrows:Play()
 
 		toast._data.show_arrows = false
 	end
@@ -138,7 +130,7 @@ local function toast_Release(self)
 	self:SetScript("OnClick", toast_OnClick)
 	self:SetScript("OnEnter", toast_OnEnter)
 
-	self.AnimArrows:Stop()
+	self.Arrows:Stop()
 	self.AnimInFull:Stop()
 	self.AnimInReduced:Stop()
 	self.AnimOut:Stop()
@@ -166,10 +158,6 @@ local function toast_Release(self)
 		self["Slot" .. i]:Hide()
 		self["Slot" .. i]:SetScript("OnEnter", slot_OnEnter)
 		t_wipe(self["Slot" .. i]._data)
-	end
-
-	for i = 1, 5 do
-		self["Arrow" .. i]:SetAlpha(0)
 	end
 
 	-- a toast that's recycled before spawning
@@ -411,59 +399,7 @@ local function constructToast()
 	skull:Hide()
 	toast.Skull = skull
 
-	-- .AnimArrows
-	do
-		local ag = toast:CreateAnimationGroup()
-		ag:SetToFinalAlpha(true)
-		toast.AnimArrows = ag
-
-		for i = 1, 5 do
-			local arrow = iconParent:CreateTexture(nil, "ARTWORK", "LootUpgradeFrame_ArrowTemplate")
-			arrow:ClearAllPoints()
-			arrow:SetPoint("CENTER", iconParent, "BOTTOM", ARROWS_CFG[i].x, 0)
-			arrow:SetAlpha(0)
-			toast["Arrow" .. i] = arrow
-
-			local anim = ag:CreateAnimation("Alpha")
-			anim:SetChildKey("Arrow" .. i)
-			anim:SetOrder(1)
-			anim:SetFromAlpha(1)
-			anim:SetToAlpha(0)
-			anim:SetDuration(0)
-
-			anim = ag:CreateAnimation("Alpha")
-			anim:SetChildKey("Arrow" .. i)
-			anim:SetSmoothing("IN")
-			anim:SetOrder(2)
-			anim:SetFromAlpha(0)
-			anim:SetToAlpha(1)
-			anim:SetStartDelay(ARROWS_CFG[i].delay)
-			anim:SetDuration(0.25)
-
-			anim = ag:CreateAnimation("Alpha")
-			anim:SetChildKey("Arrow" .. i)
-			anim:SetSmoothing("OUT")
-			anim:SetOrder(2)
-			anim:SetFromAlpha(1)
-			anim:SetToAlpha(0)
-			anim:SetStartDelay(ARROWS_CFG[i].delay + 0.25)
-			anim:SetDuration(0.25)
-
-			anim = ag:CreateAnimation("Translation")
-			anim:SetChildKey("Arrow" .. i)
-			anim:SetOrder(2)
-			anim:SetOffset(0, 60)
-			anim:SetStartDelay(ARROWS_CFG[i].delay)
-			anim:SetDuration(0.5)
-
-			anim = ag:CreateAnimation("Alpha")
-			anim:SetChildKey("Arrow" .. i)
-			anim:SetDuration(0)
-			anim:SetOrder(3)
-			anim:SetFromAlpha(1)
-			anim:SetToAlpha(0)
-		end
-	end
+	toast.Arrows = addon.Arrows:Create(iconParent)
 
 	local glowParent = CreateFrame("Frame", nil, toast)
 	glowParent:SetFlattensRenderLayers(true)
