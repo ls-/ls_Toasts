@@ -26,6 +26,7 @@ core\core.lua
 core\defaults.lua
 core\modernize.lua
 core\components\anchor.lua
+core\components\animatedtext.lua
 core\components\border.lua
 core\components\tooltip.lua
 core\changelog.lua

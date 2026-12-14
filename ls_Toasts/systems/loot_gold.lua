@@ -11,15 +11,13 @@ local tostring = _G.tostring
 -- Mine
 local old
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(GetMoneyString(m_abs(value), true))
+local function formatter(value)
+	return GetMoneyString(m_abs(value), true)
 end
 
 local function Toast_SetUp(event, quantity)
 	local toast, isNew, isQueued = E:GetToast(nil, "event", event)
 	if isNew then
-		toast.Text.PostSetAnimatedValue = PostSetAnimatedValue
-
 		if C.db.profile.colors.border then
 			toast.Border:SetVertexColor(0.9, 0.75, 0.26)
 		end
@@ -36,7 +34,7 @@ local function Toast_SetUp(event, quantity)
 		end
 
 		toast.Title:SetText(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
-		toast.Text:SetAnimatedValue(quantity, true)
+		toast.Text:SetAnimatedText(quantity, formatter)
 		toast.Icon:SetTexture(texture)
 		toast.IconBorder:Show()
 
@@ -57,12 +55,9 @@ local function Toast_SetUp(event, quantity)
 		end
 
 		toast.Title:SetText(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast.Text:SetAnimatedText(toast._data.count, formatter)
 
-		if isQueued then
-			toast.Text:SetAnimatedValue(toast._data.count, true)
-		else
-			toast.Text:SetAnimatedValue(toast._data.count)
-
+		if not isQueued then
 			toast.AnimOut:Stop()
 			toast.AnimOut:Play()
 		end

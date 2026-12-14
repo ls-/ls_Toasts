@@ -3,8 +3,6 @@ local E, P, C, D, L = addon.E, addon.P, addon.C, addon.D, addon.L
 
 -- Lua
 local _G = getfenv(0)
-local m_ceil = _G.math.ceil
-local m_floor = _G.math.floor
 local next = _G.next
 local t_insert = _G.table.insert
 local t_remove = _G.table.remove
@@ -23,57 +21,6 @@ local ARROWS_CFG = {
 	[4] = {delay = 0.3,	x = 8},
 	[5] = {delay = 0.4,	x = -16},
 }
-
--- Animated Text
-local textsToAnimate = {}
-
-local function lerp(v1, v2, perc)
-	return v1 + (v2 - v1) * perc
-end
-
-C_Timer.NewTicker(0.05, function()
-	for text, targetValue in next, textsToAnimate do
-		local newValue
-
-		text._elapsed = text._elapsed + 0.05
-
-		if text._value >= targetValue then
-			newValue = m_floor(lerp(text._value, targetValue, text._elapsed / 0.6))
-		else
-			newValue = m_ceil(lerp(text._value, targetValue, text._elapsed / 0.6))
-		end
-
-		if newValue == targetValue then
-			textsToAnimate[text] = nil
-		end
-
-		text._value = newValue
-
-		if text.PostSetAnimatedValue then
-			text:PostSetAnimatedValue(newValue)
-		else
-			text:SetText(newValue)
-		end
-	end
-end)
-
-local function text_SetAnimatedValue(self, value, skip)
-	if skip then
-		self._value = value
-		self._elapsed = 0
-
-		if self.PostSetAnimatedValue then
-			self:PostSetAnimatedValue(value)
-		else
-			self:SetText(value)
-		end
-	else
-		self._value = self._value or 1
-		self._elapsed = 0
-
-		textsToAnimate[self] = value
-	end
-end
 
 -- Slots
 local function slot_OnEnter(self)
@@ -203,18 +150,14 @@ local function toast_Release(self)
 	self.Icon:SetSize(42, 42)
 	self.IconBorder:Hide()
 	self.IconHL:Hide()
-	self.IconText1:SetText("")
-	self.IconText1.PostSetAnimatedValue = nil
+	self.IconText1:ResetText()
 	self.IconText1BG:Hide()
-	self.IconText2:SetText("")
+	self.IconText2:ResetText()
 	self.IconText2.Blink:Stop()
-	self.IconText2.PostSetAnimatedValue = nil
-	self.IconText3:SetText("")
-	self.IconText3.PostSetAnimatedValue = nil
+	self.IconText3:ResetText()
 	self.IconText3BG:Hide()
 	self.Skull:Hide()
-	self.Text:SetText("")
-	self.Text.PostSetAnimatedValue = nil
+	self.Text:ResetText()
 	self.Title:SetText("")
 
 	P:ResetSkin(self)
@@ -299,12 +242,11 @@ local function constructToast()
 	title:SetHeight(14)
 	toast.Title = title
 
-	local text = toast:CreateFontString(nil, "ARTWORK")
+	local text = addon.AnimatedText:Create(toast, "ARTWORK")
 	text:SetPoint("BOTTOMLEFT", 50, 2)
 	text:SetPoint("BOTTOMRIGHT", -2, 2)
 	text:SetHeight(28)
 	text:SetMaxLines(2)
-	text.SetAnimatedValue = text_SetAnimatedValue
 	toast.Text = text
 
 	local textBG = toast:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -405,8 +347,7 @@ local function constructToast()
 	dragon:Hide()
 	toast.Dragon = dragon
 
-	local iconText1 = iconParent:CreateFontString(nil, "ARTWORK")
-	iconText1.SetAnimatedValue = text_SetAnimatedValue
+	local iconText1 = addon.AnimatedText:Create(iconParent, "ARTWORK")
 	toast.IconText1 = iconText1
 
 	local iconText1BG = iconParent:CreateTexture(nil, "BACKGROUND", nil, 4)
@@ -418,9 +359,8 @@ local function constructToast()
 	iconText1BG:Hide()
 	toast.IconText1BG = iconText1BG
 
-	local iconText2 = iconParent:CreateFontString(nil, "ARTWORK")
+	local iconText2 = addon.AnimatedText:Create(iconParent, "ARTWORK")
 	iconText2:SetAlpha(0)
-	iconText2.SetAnimatedValue = text_SetAnimatedValue
 	toast.IconText2 = iconText2
 
 	-- .IconText2.Blink
@@ -451,8 +391,7 @@ local function constructToast()
 		anim:SetDuration(0.4)
 	end
 
-	local iconText3 = iconParent:CreateFontString(nil, "ARTWORK")
-	iconText3.SetAnimatedValue = text_SetAnimatedValue
+	local iconText3 = addon.AnimatedText:Create(iconParent, "ARTWORK")
 	toast.IconText3 = iconText3
 
 	local iconText3BG = iconParent:CreateTexture(nil, "BACKGROUND", nil, 4)

@@ -87,8 +87,8 @@ local function Toast_OnEnter(self)
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or value)
+local function formatter(value)
+	return value == 1 and "" or value
 end
 
 local function Toast_SetUp(event, link, quantity)
@@ -138,8 +138,6 @@ local function Toast_SetUp(event, link, quantity)
 		local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
 		local title = L["YOU_RECEIVED"]
 		local soundFile = 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-
-		toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
 
 		if quality >= C.db.profile.colors.threshold then
 			if C.db.profile.colors.name then
@@ -195,7 +193,7 @@ local function Toast_SetUp(event, link, quantity)
 		toast.Text:SetText(name)
 		toast.Icon:SetTexture(icon)
 		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedValue(quantity, true)
+		toast.IconText1:SetAnimatedText(quantity, formatter)
 
 		toast._data.count = quantity
 		toast._data.event = event
@@ -212,13 +210,10 @@ local function Toast_SetUp(event, link, quantity)
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("loot_common"), C.db.profile.types.loot_common.dnd)
 	else
-		if isQueued then
-			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedValue(toast._data.count)
+		toast._data.count = toast._data.count + quantity
+		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
 
+		if not isQueued then
 			toast.IconText2:SetText("+" .. quantity)
 			toast.IconText2.Blink:Stop()
 			toast.IconText2.Blink:Play()

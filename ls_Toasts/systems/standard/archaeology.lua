@@ -62,8 +62,8 @@ local WHITELIST = {
 	[1535] = true, -- Drust Archaeology Fragment
 }
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or FormatLargeNumber(m_abs(value)))
+local function formatter(value)
+	return value == 1 and "" or FormatLargeNumber(m_abs(value))
 end
 
 local function FragmentToast_SetUp(event, link, quantity)
@@ -71,8 +71,6 @@ local function FragmentToast_SetUp(event, link, quantity)
 	if isNew then
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then
-			toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
-
 			if C.db.profile.colors.border then
 				toast.Border:SetVertexColor(0.9, 0.4, 0.1)
 			end
@@ -85,7 +83,7 @@ local function FragmentToast_SetUp(event, link, quantity)
 			toast.Text:SetText(info.name)
 			toast.Icon:SetTexture(info.iconFileID)
 			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedValue(quantity, true)
+			toast.IconText1:SetAnimatedText(quantity, formatter)
 
 			toast._data.count = quantity
 			toast._data.event = event
@@ -100,12 +98,9 @@ local function FragmentToast_SetUp(event, link, quantity)
 		end
 	else
 		toast._data.count = toast._data.count + quantity
+		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
 
-		if isQueued then
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast.IconText1:SetAnimatedValue(toast._data.count)
-
+		if not isQueued then
 			toast.IconText2:SetText("+" .. quantity)
 			toast.IconText2.Blink:Stop()
 			toast.IconText2.Blink:Play()

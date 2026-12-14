@@ -45,8 +45,8 @@ local function Toast_OnClick(self)
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or value)
+local function formatter(value)
+	return value == 1 and "" or value
 end
 
 local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
@@ -77,8 +77,6 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 			return toast:Release()
 		end
 
-		toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
-
 		if rarity and rarity >= C.db.profile.colors.threshold then
 			if color and C.db.profile.colors.name then
 				toast.Text:SetTextColor(color.r, color.g, color.b)
@@ -98,7 +96,7 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 		toast.Text:SetText(name)
 		toast.Icon:SetTexture(icon)
 		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedValue(1, true)
+		toast.IconText1:SetAnimatedText(1, formatter)
 
 		toast._data.collection_id = ID
 		toast._data.count = 1
@@ -113,13 +111,10 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("collection"), C.db.profile.types.collection.dnd)
 	else
-		if isQueued then
-			toast._data.count = toast._data.count + 1
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast._data.count = toast._data.count + 1
-			toast.IconText1:SetAnimatedValue(toast._data.count)
+		toast._data.count = toast._data.count + 1
+		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
 
+		if not isQueued then
 			toast.IconText2:SetText("+1")
 			toast.IconText2.Blink:Stop()
 			toast.IconText2.Blink:Play()

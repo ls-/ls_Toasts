@@ -37,8 +37,8 @@ local function Toast_OnEnter(self)
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or value)
+local function formatter(value)
+	return value == 1 and "" or value
 end
 
 local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isUpgraded, baseQuality, isLegendary, isAzerite, isCorrupted, rollType, roll)
@@ -62,8 +62,6 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 			local title = L["YOU_RECEIVED"]
 			local soundFile = 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
 			local bgTexture
-
-			toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
 
 			if lessAwesome then
 				soundFile = 51402 -- SOUNDKIT.UI_RAID_LOOT_TOAST_LESSER_ITEM_WON
@@ -143,7 +141,7 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 			toast.Text:SetText(name)
 			toast.Icon:SetTexture(icon)
 			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedValue(quantity, true)
+			toast.IconText1:SetAnimatedText(quantity, formatter)
 
 			toast._data.count = quantity
 			toast._data.event = event
@@ -162,12 +160,9 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 			toast:Spawn(addon:GetAnchorIDForType("loot_special"), C.db.profile.types.loot_special.dnd)
 		else
 			toast._data.count = toast._data.count + quantity
+			toast.IconText1:SetAnimatedText(toast._data.count, formatter)
 
-			if isQueued then
-				toast.IconText1:SetAnimatedValue(toast._data.count, true)
-			else
-				toast.IconText1:SetAnimatedValue(toast._data.count)
-
+			if not isQueued then
 				toast.IconText2:SetText("+" .. quantity)
 				toast.IconText2.Blink:Stop()
 				toast.IconText2.Blink:Play()

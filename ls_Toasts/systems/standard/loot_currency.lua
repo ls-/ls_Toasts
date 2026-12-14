@@ -1350,8 +1350,8 @@ local function Toast_OnEnter(self)
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or FormatLargeNumber(m_abs(value)))
+local function formatter(value)
+	return value == 1 and "" or FormatLargeNumber(m_abs(value))
 end
 
 local function Toast_SetUp(event, id, quantity)
@@ -1367,8 +1367,6 @@ local function Toast_SetUp(event, id, quantity)
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then
 			local color = ITEM_QUALITY_COLORS[info.quality] or ITEM_QUALITY_COLORS[1]
-
-			toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
 
 			if info.quality >= C.db.profile.colors.threshold then
 				if C.db.profile.colors.name then
@@ -1388,7 +1386,7 @@ local function Toast_SetUp(event, id, quantity)
 			toast.Text:SetText(info.name)
 			toast.Icon:SetTexture(info.iconFileID)
 			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedValue(quantity, true)
+			toast.IconText1:SetAnimatedText(quantity, formatter)
 
 			toast._data.count = quantity
 			toast._data.event = event
@@ -1408,12 +1406,9 @@ local function Toast_SetUp(event, id, quantity)
 	else
 		toast._data.count = toast._data.count + quantity
 		toast.Title:SetText(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
 
-		if isQueued then
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast.IconText1:SetAnimatedValue(toast._data.count)
-
+		if not isQueued then
 			toast.IconText2:SetText(quantity)
 			toast.IconText2.Blink:Stop()
 			toast.IconText2.Blink:Play()
