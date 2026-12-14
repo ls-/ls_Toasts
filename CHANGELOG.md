@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Version 120107.01
+
+- Added 12.1.7 support.
+- Added element and grid snapping in Edit Mode.
+- Updated precise position controls, they should be pixel-perfect now.
+
 ## Version 120105.08
 
 - [Forever] Added support for loot rolls to item toasts.

@@ -482,22 +482,6 @@ LEM:RegisterCallback("exit", function()
 	end
 end)
 
-LEM:RegisterCallback("create", function(newLayoutName, _, sourceLayoutName)
-	if sourceLayoutName then
-		addon:CopyTable(C.db.profile.layouts[sourceLayoutName], C.db.profile.layouts[newLayoutName])
-	end
-end)
-
-LEM:RegisterCallback("delete", function(oldLayoutName)
-	C.db.profile.layouts[oldLayoutName] = nil
-end)
-
-LEM:RegisterCallback("rename", function(oldLayoutName, newLayoutName)
-	addon:CopyTable(C.db.profile.layouts[oldLayoutName], C.db.profile.layouts[newLayoutName])
-
-	C.db.profile.layouts[oldLayoutName] = nil
-end)
-
 function addon:UpdateLayoutSettings()
 	layoutCallback(addon:GetActiveLayoutName())
 end

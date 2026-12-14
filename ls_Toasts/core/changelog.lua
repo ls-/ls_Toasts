@@ -6,7 +6,7 @@ local _G = getfenv(0)
 
 -- Mine
 E.CHANGELOG = [[
-- [Forever] Added support for loot rolls to item toasts.
-- Updated Simplified Chinese translation. Translated by LuChuJiu1644@GitHub.
-- Updated Traditional Chinese translation. Translated by BNS333@Curse.
+- Added 12.1.7 support.
+- Added element and grid snapping in Edit Mode.
+- Updated precise position controls, they should be pixel-perfect now.
 ]]
