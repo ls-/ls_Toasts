@@ -1,6 +1,6 @@
-## Interface: 16001, 120105
+## Interface: 16001, 120107
 ## Author: lightspark
-## Version: 120105.08
+## Version: 120107.01
 ## Title: LS: |cff1cd3a2Toasts|r
 ## Notes: Better toasts, cheers!
 ## IconTexture: Interface\AddOns\ls_Toasts\assets\logo-64
