@@ -157,19 +157,13 @@ function P:SetSkin(toast, id)
 	-- .Skull
 	toast.Skull.isHidden = skin.skull.hidden
 
-	for i = 1, 5 do
-		local slot = toast["Slot" .. i]
-
-		-- .Icon
-		slot.Icon:SetTexCoord(unpack(skin.slot.tex_coords))
-
-		-- .Border
-		local slotBorder = slot.Border
-		slotBorder:SetTexture(skin.slot_border.texture)
-		slotBorder:SetVertexColor(unpack(skin.slot_border.color))
-		slotBorder:SetSize(skin.slot_border.size)
-		slotBorder:SetOffset(skin.slot_border.offset)
-	end
+	-- .Slots
+	local slots = toast.Slots
+	slots:SetIconTexCoord(unpack(skin.slot.tex_coords))
+	slots:SetBorderTexture(skin.slot_border.texture)
+	slots:SetBorderVertexColor(unpack(skin.slot_border.color))
+	slots:SetBorderSize(skin.slot_border.size)
+	slots:SetBorderOffset(skin.slot_border.offset)
 
 	-- .Glow
 	local glow = toast.Glow

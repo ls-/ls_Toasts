@@ -29,6 +29,7 @@ core\components\anchor.lua
 core\components\animatedtext.lua
 core\components\arrows.lua
 core\components\border.lua
+core\components\slots.lua
 core\components\tooltip.lua
 core\changelog.lua
 core\config.lua

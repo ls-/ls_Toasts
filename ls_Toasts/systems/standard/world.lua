@@ -7,22 +7,6 @@ local ipairs = _G.ipairs
 local next = _G.next
 
 -- Mine
-local CURRENCY_TEMPLATE = "%s|T%s:0|t"
-
-local function Slot_OnEnter(self)
-	if self._data.type then
-		if self._data.type == "item" then
-			addon.Tooltip:ShowHyperlink(self._data.link)
-		elseif self._data.type == "xp" then
-			addon.Tooltip:ShowCommonReceivedTooltip(L["XP_FORMAT"]:format(self._data.count))
-		elseif self._data.type == "money" then
-			addon.Tooltip:ShowCommonReceivedTooltip(GetMoneyString(self._data.count, true))
-		elseif self._data.type == "currency" then
-			addon.Tooltip:ShowCommonReceivedTooltip(CURRENCY_TEMPLATE:format(self._data.count, self._data.texture))
-		end
-	end
-end
-
 local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward, currencyRewards, itemReward)
 	local toast, isNew, isQueued = E:GetToast(nil, "quest_id", questID)
 	if isUpdate and isNew then
@@ -39,55 +23,27 @@ local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward
 			return
 		end
 
-		local usedSlots = 0
-
 		if moneyReward and moneyReward > 0 then
-			usedSlots = usedSlots + 1
-
-			local slot = toast["Slot" .. usedSlots]
-			if slot then
-				slot.Icon:SetTexture("Interface\\Icons\\inv_misc_coin_02")
-
-				slot._data.type = "money"
-				slot._data.count = moneyReward
-
-				slot:HookScript("OnEnter", Slot_OnEnter)
-				slot:Show()
+			local texture = "Interface\\Icons\\INV_Misc_Coin_02"
+			if moneyReward < 100 then
+				texture = "Interface\\Icons\\INV_Misc_Coin_06"
+			elseif moneyReward < 10000 then
+				texture = "Interface\\Icons\\INV_Misc_Coin_04"
 			end
+
+			toast.Slots:Add("money", texture, moneyReward)
 		end
 
 		if xpReward and xpReward > 0 and not IsXPUserDisabled() and not GameRulesUtil.IsPlayerAtEffectiveMaxLevel() then
-			usedSlots = usedSlots + 1
-
-			local slot = toast["Slot" .. usedSlots]
-			if slot then
-				slot.Icon:SetTexture("Interface\\Icons\\xp_icon")
-
-				slot._data.type = "xp"
-				slot._data.count = xpReward
-
-				slot:HookScript("OnEnter", Slot_OnEnter)
-				slot:Show()
-			end
+			toast.Slots:Add("xp", "Interface\\Icons\\xp_icon", xpReward)
 		end
 
 		if currencyRewards then
 			for _, currencyReward in ipairs(currencyRewards) do
-				usedSlots = usedSlots + 1
+				-- this shouldn't ever happen, but...
+				local texture = currencyReward.texture or "Interface\\Icons\\INV_Box_02"
 
-				local slot = toast["Slot" .. usedSlots]
-				if slot then
-					local texture = currencyReward.texture or "Interface\\Icons\\INV_Box_02" -- this shouldn't ever happen, but...
-
-					slot.Icon:SetTexture(texture)
-
-					slot._data.type = "currency"
-					slot._data.count = currencyReward.totalRewardAmount
-					slot._data.texture = texture
-
-					slot:HookScript("OnEnter", Slot_OnEnter)
-					slot:Show()
-				end
+				toast.Slots:Add("currency", texture, currencyReward.totalRewardAmount)
 			end
 		end
 
@@ -124,26 +80,14 @@ local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward
 		toast._data.quest_id = questID
 		toast._data.sound_file = C.db.profile.types.world.sfx and 73277 -- SOUNDKIT.UI_WORLDQUEST_COMPLETE
 		toast._data.vfx = C.db.profile.types.world.vfx
-		toast._data.used_slots = usedSlots
 
 		toast:Spawn(addon:GetAnchorIDForType("world"), C.db.profile.types.world.dnd)
 	else
 		if itemReward then
-			toast._data.used_slots = toast._data.used_slots + 1
-			local slot = toast["Slot" .. toast._data.used_slots]
+			local _, _, _, _, texture = C_Item.GetItemInfoInstant(itemReward)
+			texture = texture or "Interface\\Icons\\INV_Box_02"
 
-			if slot then
-				local _, _, _, _, texture = C_Item.GetItemInfoInstant(itemReward)
-				texture = texture or "Interface\\Icons\\INV_Box_02"
-
-				slot.Icon:SetTexture(texture)
-
-				slot._data.type = "item"
-				slot._data.link = itemReward
-
-				slot:HookScript("OnEnter", Slot_OnEnter)
-				slot:Show()
-			end
+			toast.Slots:Add("item", texture, 1, itemReward)
 		end
 
 		if not isQueued then

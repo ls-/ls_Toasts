@@ -5,71 +5,32 @@ local E, L, C = addon.E, addon.L, addon.C
 local _G = getfenv(0)
 
 -- Mine
-local function Slot_OnEnter(self)
-	if self._data.type then
-		if self._data.type == "item" then
-			addon.Tooltip:ShowHyperlink(self._data.link)
-		elseif self._data.type == "xp" then
-			addon.Tooltip:ShowCommonReceivedTooltip(L["XP_FORMAT"]:format(self._data.count))
-		elseif self._data.type == "money" then
-			addon.Tooltip:ShowCommonReceivedTooltip(GetMoneyString(self._data.count, true))
-		end
-	end
-end
-
 local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpReward, numItemRewards, isScenario, isScenarioBonusComplete)
 	local toast = E:GetToast()
-	local usedSlots = 0
 	local soundFile
 
 	if moneyReward and moneyReward > 0 then
-		usedSlots = usedSlots + 1
-
-		local slot = toast["Slot" .. usedSlots]
-		if slot then
-			slot.Icon:SetTexture("Interface\\Icons\\inv_misc_coin_02")
-
-			slot._data.type = "money"
-			slot._data.count = moneyReward
-
-			slot:HookScript("OnEnter", Slot_OnEnter)
-			slot:Show()
+		local texture = "Interface\\Icons\\INV_Misc_Coin_02"
+		if moneyReward < 100 then
+			texture = "Interface\\Icons\\INV_Misc_Coin_06"
+		elseif moneyReward < 10000 then
+			texture = "Interface\\Icons\\INV_Misc_Coin_04"
 		end
+
+		toast.Slots:Add("money", texture, moneyReward)
 	end
 
 	if xpReward and xpReward > 0 and not IsXPUserDisabled() and not GameRulesUtil.IsPlayerAtEffectiveMaxLevel() then
-		usedSlots = usedSlots + 1
-
-		local slot = toast["Slot" .. usedSlots]
-		if slot then
-			slot.Icon:SetTexture("Interface\\Icons\\xp_icon")
-
-			slot._data.type = "xp"
-			slot._data.count = xpReward
-
-			slot:HookScript("OnEnter", Slot_OnEnter)
-			slot:Show()
-		end
+		toast.Slots:Add("xp", "Interface\\Icons\\xp_icon", xpReward)
 	end
 
 	for i = 1, numItemRewards or 0 do
 		local link = GetLFGCompletionRewardItemLink(i)
 		if link then
-			usedSlots = usedSlots + 1
+			local _, _, _, _, texture = C_Item.GetItemInfoInstant(link)
+			texture = texture or "Interface\\Icons\\INV_Box_02"
 
-			local slot = toast["Slot" .. usedSlots]
-			if slot then
-				local texture = GetLFGCompletionRewardItem(i)
-				texture = texture or "Interface\\Icons\\INV_Box_02"
-
-				slot.Icon:SetTexture(texture)
-
-				slot._data.type = "item"
-				slot._data.link = link
-
-				slot:HookScript("OnEnter", Slot_OnEnter)
-				slot:Show()
-			end
+			toast.Slots:Add("item", texture, 1, link)
 		end
 	end
 
@@ -99,7 +60,6 @@ local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpR
 	toast._data.event = event
 	toast._data.sound_file = C.db.profile.types.instance.sfx and soundFile
 	toast._data.vfx = C.db.profile.types.instance.vfx
-	toast._data.used_slots = usedSlots
 
 	toast:Spawn(addon:GetAnchorIDForType("instance"), C.db.profile.types.instance.dnd)
 end

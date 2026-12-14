@@ -14,30 +14,6 @@ local unpack = _G.unpack
 local freeToasts = {}
 local toasts = {}
 
--- Slots
-local function slot_OnEnter(self)
-	self:GetParent().AnimOut:Stop()
-	self:GetParent():SetAlpha(1)
-
-	local quadrant = E:GetScreenQuadrant(self)
-	local p, rP, x, y = "TOPLEFT", "BOTTOMRIGHT", -2, 2
-
-	if quadrant == "BOTTOMLEFT" or quadrant == "BOTTOM" then
-		p, rP, x, y = "BOTTOMLEFT", "TOPRIGHT", -2, -2
-	elseif quadrant == "TOPRIGHT" or quadrant == "RIGHT" then
-		p, rP, x, y = "TOPRIGHT", "BOTTOMLEFT", 2, 2
-	elseif quadrant == "BOTTOMRIGHT" then
-		p, rP, x, y = "BOTTOMRIGHT", "TOPLEFT", 2, -2
-	end
-
-	addon.Tooltip:SetAnchor(self, p, rP, x, y)
-end
-
-local function slot_OnLeave(self)
-	self:GetParent().AnimOut:Play()
-	GameTooltip:Hide()
-end
-
 -- Base Toast
 local function toast_OnShow(self)
 	if self._data.init_show then
@@ -154,11 +130,7 @@ local function toast_Release(self)
 
 	P:ResetSkin(self)
 
-	for i = 1, 5 do
-		self["Slot" .. i]:Hide()
-		self["Slot" .. i]:SetScript("OnEnter", slot_OnEnter)
-		t_wipe(self["Slot" .. i]._data)
-	end
+	self.Slots:Reset()
 
 	-- a toast that's recycled before spawning
 	if self._data.anchor then
@@ -493,32 +465,7 @@ local function constructToast()
 		ag.Anim1 = anim
 	end
 
-	-- .Slot1, .Slot2, .Slot3, .Slot4, .Slot5
-	for i = 1, 5 do
-		local slot = CreateFrame("Frame", nil, toast)
-		slot:SetFlattensRenderLayers(true)
-		slot:SetFrameLevel(toast:GetFrameLevel() + 3)
-		slot:SetSize(18, 18)
-		slot:Hide()
-		slot:SetScript("OnEnter", slot_OnEnter)
-		slot:SetScript("OnLeave", slot_OnLeave)
-		toast["Slot" .. i] = slot
-
-		local slotIcon = slot:CreateTexture(nil, "BACKGROUND", nil, 1)
-		slotIcon:SetAllPoints()
-		slot.Icon = slotIcon
-
-		local slotBorder = addon.Border:Create(slot, "BACKGROUND", 2)
-		slot.Border = slotBorder
-
-		if i == 1 then
-			slot:SetPoint("TOPRIGHT", -4, 9)
-		else
-			slot:SetPoint("RIGHT", toast["Slot" .. (i - 1)], "LEFT", -4 , 0)
-		end
-
-		slot._data = {}
-	end
+	toast.Slots = addon.Slots:Create(toast)
 
 	toast._data = {
 		init_show = true,
