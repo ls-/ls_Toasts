@@ -29,7 +29,7 @@ local function onSizeChanged(self, w, h)
 	border.BOTTOMLEFT:SetPoint("TOPRIGHT", border.parent, "BOTTOMLEFT", -offset, -offset)
 	border.BOTTOMRIGHT:SetPoint("TOPLEFT", border.parent, "BOTTOMRIGHT", offset, -offset)
 
-	local size = border.__size
+	local size = border.size
 	if size then
 		border.TOPLEFT:SetSize(size, size)
 		border.TOPRIGHT:SetSize(size, size)
@@ -71,7 +71,7 @@ function border_proto:SetTexture(texture)
 end
 
 function border_proto:SetSize(size)
-	self.__size = size
+	self.size = size
 	onSizeChanged(self.parent, self.parent:GetWidth(), self.parent:GetHeight())
 end
 
