@@ -24,23 +24,23 @@ local function onSizeChanged(self, w, h)
 	border.LEFT:SetTexCoord(0, 0.125, 0, tile)
 	border.RIGHT:SetTexCoord(0.125, 0.25, 0, tile)
 
-	PixelUtil.SetPoint(border.TOPLEFT, "BOTTOMRIGHT", border.parent, "TOPLEFT", -offset, offset)
-	PixelUtil.SetPoint(border.TOPRIGHT, "BOTTOMLEFT", border.parent, "TOPRIGHT", offset, offset)
-	PixelUtil.SetPoint(border.BOTTOMLEFT, "TOPRIGHT", border.parent, "BOTTOMLEFT", -offset, -offset)
-	PixelUtil.SetPoint(border.BOTTOMRIGHT, "TOPLEFT", border.parent, "BOTTOMRIGHT", offset, -offset)
+	border.TOPLEFT:SetPoint("BOTTOMRIGHT", border.parent, "TOPLEFT", -offset, offset)
+	border.TOPRIGHT:SetPoint("BOTTOMLEFT", border.parent, "TOPRIGHT", offset, offset)
+	border.BOTTOMLEFT:SetPoint("TOPRIGHT", border.parent, "BOTTOMLEFT", -offset, -offset)
+	border.BOTTOMRIGHT:SetPoint("TOPLEFT", border.parent, "BOTTOMRIGHT", offset, -offset)
 
 	local size = border.__size
 	if size then
-		PixelUtil.SetSize(border.TOPLEFT, size, size)
-		PixelUtil.SetSize(border.TOPRIGHT, size, size)
-		PixelUtil.SetSize(border.BOTTOMLEFT, size, size)
-		PixelUtil.SetSize(border.BOTTOMRIGHT, size, size)
+		border.TOPLEFT:SetSize(size, size)
+		border.TOPRIGHT:SetSize(size, size)
+		border.BOTTOMLEFT:SetSize(size, size)
+		border.BOTTOMRIGHT:SetSize(size, size)
 
-		PixelUtil.SetHeight(border.TOP, size)
-		PixelUtil.SetHeight(border.BOTTOM, size)
+		border.TOP:SetHeight(size)
+		border.BOTTOM:SetHeight(size)
 
-		PixelUtil.SetWidth(border.LEFT, size)
-		PixelUtil.SetWidth(border.RIGHT, size)
+		border.LEFT:SetWidth(size)
+		border.RIGHT:SetWidth(size)
 	end
 end
 
@@ -48,10 +48,10 @@ local border_proto = {}
 
 function border_proto:SetOffset(offset)
 	self.offset = offset
-	PixelUtil.SetPoint(self.TOPLEFT, "BOTTOMRIGHT", self.parent, "TOPLEFT", -offset, offset)
-	PixelUtil.SetPoint(self.TOPRIGHT, "BOTTOMLEFT", self.parent, "TOPRIGHT", offset, offset)
-	PixelUtil.SetPoint(self.BOTTOMLEFT, "TOPRIGHT", self.parent, "BOTTOMLEFT", -offset, -offset)
-	PixelUtil.SetPoint(self.BOTTOMRIGHT, "TOPLEFT", self.parent, "BOTTOMRIGHT", offset, -offset)
+	self.TOPLEFT:SetPoint("BOTTOMRIGHT", self.parent, "TOPLEFT", -offset, offset)
+	self.TOPRIGHT:SetPoint("BOTTOMLEFT", self.parent, "TOPRIGHT", offset, offset)
+	self.BOTTOMLEFT:SetPoint("TOPRIGHT", self.parent, "BOTTOMLEFT", -offset, -offset)
+	self.BOTTOMRIGHT:SetPoint("TOPLEFT", self.parent, "BOTTOMRIGHT", offset, -offset)
 end
 
 function border_proto:SetTexture(texture)
@@ -118,6 +118,7 @@ function addon.Border:Create(parent, drawLayer, drawSubLevel)
 
 	for _, v in next, sections do
 		border[v] = parent:CreateTexture(nil, drawLayer or "OVERLAY", nil, drawSubLevel or 1)
+		border[v]:SetRoundLayoutToNearestPixel(true)
 		border[v]:SetSnapToPixelGrid(false)
 		border[v]:SetTexelSnappingBias(0)
 	end
@@ -127,17 +128,17 @@ function addon.Border:Create(parent, drawLayer, drawSubLevel)
 	border.BOTTOMLEFT:SetTexCoord(0.75, 0.875, 0, 1)
 	border.BOTTOMRIGHT:SetTexCoord(0.875, 1, 0, 1)
 
-	PixelUtil.SetPoint(border.TOP, "TOPLEFT", border.TOPLEFT, "TOPRIGHT", 0, 0)
-	PixelUtil.SetPoint(border.TOP, "TOPRIGHT", border.TOPRIGHT, "TOPLEFT", 0, 0)
+	border.TOP:SetPoint("TOPLEFT", border.TOPLEFT, "TOPRIGHT", 0, 0)
+	border.TOP:SetPoint("TOPRIGHT", border.TOPRIGHT, "TOPLEFT", 0, 0)
 
-	PixelUtil.SetPoint(border.BOTTOM, "BOTTOMLEFT", border.BOTTOMLEFT, "BOTTOMRIGHT", 0, 0)
-	PixelUtil.SetPoint(border.BOTTOM, "BOTTOMRIGHT", border.BOTTOMRIGHT, "BOTTOMLEFT", 0, 0)
+	border.BOTTOM:SetPoint("BOTTOMLEFT", border.BOTTOMLEFT, "BOTTOMRIGHT", 0, 0)
+	border.BOTTOM:SetPoint("BOTTOMRIGHT", border.BOTTOMRIGHT, "BOTTOMLEFT", 0, 0)
 
-	PixelUtil.SetPoint(border.LEFT, "TOPLEFT", border.TOPLEFT, "BOTTOMLEFT", 0, 0)
-	PixelUtil.SetPoint(border.LEFT, "BOTTOMLEFT", border.BOTTOMLEFT, "TOPLEFT", 0, 0)
+	border.LEFT:SetPoint("TOPLEFT", border.TOPLEFT, "BOTTOMLEFT", 0, 0)
+	border.LEFT:SetPoint("BOTTOMLEFT", border.BOTTOMLEFT, "TOPLEFT", 0, 0)
 
-	PixelUtil.SetPoint(border.RIGHT, "TOPRIGHT", border.TOPRIGHT, "BOTTOMRIGHT", 0, 0)
-	PixelUtil.SetPoint(border.RIGHT, "BOTTOMRIGHT", border.BOTTOMRIGHT, "TOPRIGHT", 0, 0)
+	border.RIGHT:SetPoint("TOPRIGHT", border.TOPRIGHT, "BOTTOMRIGHT", 0, 0)
+	border.RIGHT:SetPoint("BOTTOMRIGHT", border.BOTTOMRIGHT, "TOPRIGHT", 0, 0)
 
 	parent:HookScript("OnSizeChanged", onSizeChanged)
 	objectToWidget[parent] = border
