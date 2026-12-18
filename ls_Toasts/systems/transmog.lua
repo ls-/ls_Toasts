@@ -28,11 +28,11 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 		return attempt < 4 and C_Timer.After(0.25, function() Toast_SetUp(event, sourceID, isAdded, attempt + 1) end)
 	end
 
-	if E:FindToast(event, "visual_id", sourceInfo.itemAppearanceID) then
+	if addon.Toasts:Find(event, "visual_id", sourceInfo.itemAppearanceID) then
 		return
 	end
 
-	local toast, isNew, isQueued = E:GetToast(nil, "source_id", sourceID)
+	local toast, isNew, isQueued = addon.Toasts:Get(nil, "source_id", sourceID)
 	if isNew then
 		if C.db.profile.colors.border then
 			toast:SetBorderColor(1, 0.5, 1)

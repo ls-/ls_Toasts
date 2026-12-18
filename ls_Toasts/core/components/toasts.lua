@@ -1,5 +1,6 @@
 local _, addon = ...
 local E, P, C, D, L = addon.E, addon.P, addon.C, addon.D, addon.L
+addon.Toasts = {}
 
 -- Lua
 local _G = getfenv(0)
@@ -14,7 +15,6 @@ local unpack = _G.unpack
 local freeToasts = {}
 local toasts = {}
 
--- Base Toast
 local toast_proto = {}
 do
 	function toast_proto:OnShow()
@@ -629,7 +629,7 @@ local function constructToast()
 	return toast
 end
 
-function E:FindToast(toastEvent, dataType, dataValue)
+function addon.Toasts:Find(toastEvent, dataType, dataValue)
 	if dataType and dataValue then
 		for _, queuedToasts in next, P:GetQueuedToasts() do
 			for _, t in next, queuedToasts do
@@ -649,8 +649,8 @@ function E:FindToast(toastEvent, dataType, dataValue)
 	end
 end
 
-function E:GetToast(toastEvent, dataType, dataValue)
-	local toast, isQueued = E:FindToast(toastEvent, dataType, dataValue)
+function addon.Toasts:Get(toastEvent, dataType, dataValue)
+	local toast, isQueued = addon.Toasts:Find(toastEvent, dataType, dataValue)
 	local isNew
 
 	if not toast then
@@ -665,10 +665,11 @@ function E:GetToast(toastEvent, dataType, dataValue)
 	return toast, isNew, isQueued
 end
 
-function P:GetToasts()
+function addon.Toasts:GetAll()
 	return toasts
 end
 
+-- ! rework all of these
 function P:UpdateScale(anchorID)
 	local scale = addon:GetAnchorConfigByID(anchorID).scale
 

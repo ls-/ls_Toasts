@@ -9,7 +9,7 @@ local m_random = _G.math.random
 
 -- Mine
 local function DigsiteToast_SetUp(event, researchFieldID)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 	local raceName, raceTexture = GetArchaeologyRaceInfoByID(researchFieldID)
 
 	if C.db.profile.colors.border then
@@ -67,7 +67,7 @@ local function formatter(value)
 end
 
 local function FragmentToast_SetUp(event, link, quantity)
-	local toast, isNew, isQueued = E:GetToast(event, "link", link)
+	local toast, isNew, isQueued = addon.Toasts:Get(event, "link", link)
 	if isNew then
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then

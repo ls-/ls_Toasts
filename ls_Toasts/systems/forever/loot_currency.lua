@@ -36,7 +36,7 @@ end
 
 local function Toast_SetUp(event, id, quantity)
 	local link = "currency:" .. id
-	local toast, isNew, isQueued = E:GetToast(event, "link", link)
+	local toast, isNew, isQueued = addon.Toasts:Get(event, "link", link)
 	if isNew then
 		if C.db.profile.types.loot_currency.filters[id] and m_abs(quantity) < C.db.profile.types.loot_currency.filters[id] then
 			toast:Recycle()

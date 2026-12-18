@@ -44,7 +44,7 @@ end
 local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isUpgraded, baseQuality, isLegendary, isAzerite, isCorrupted, rollType, roll)
 	if link then
 		local sanitizedLink, originalLink, _, itemID = E:SanitizeLink(link)
-		local toast, isNew, isQueued = E:GetToast(event, "link", sanitizedLink)
+		local toast, isNew, isQueued = addon.Toasts:Get(event, "link", sanitizedLink)
 		if isNew then
 			local name, _, quality, _, _, _, _, _, equipLoc, icon, _, classID, subClassID, _, expansionID = C_Item.GetItemInfo(originalLink)
 			local isLegacyEquipment = ((equipLoc and equipLoc ~= "INVTYPE_NON_EQUIP_IGNORE") or (classID == 3 and subClassID == 11))

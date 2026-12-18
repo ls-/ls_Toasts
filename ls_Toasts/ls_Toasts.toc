@@ -30,6 +30,7 @@ core\components\animatedtext.lua
 core\components\arrows.lua
 core\components\border.lua
 core\components\slots.lua
+core\components\toasts.lua
 core\components\tooltip.lua
 core\changelog.lua
 core\config.lua
@@ -38,7 +39,6 @@ core\manager.lua
 core\queue.lua
 core\skin.lua
 core\system.lua
-core\toast.lua
 
 locales\enUS.lua
 locales\deDE.lua

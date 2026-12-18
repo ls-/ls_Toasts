@@ -6,7 +6,7 @@ local _G = getfenv(0)
 
 -- Mine
 local function TaskToast_SetUp(event, taskName)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	toast:SetTitle(L["HOUSING_ENDEAVOR_COMPLETED"])
 	toast:SetText(taskName)
@@ -43,7 +43,7 @@ local houseItemIcons = {
 }
 
 local function ItemToast_SetUp(event, itemType, itemName, itemIcon, decorID)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	toast:SetTitle(houseItemTitles[itemType])
 	toast:SetText(itemName)

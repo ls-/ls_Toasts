@@ -16,7 +16,7 @@ local function formatter(value)
 end
 
 local function Toast_SetUp(event, quantity)
-	local toast, isNew, isQueued = E:GetToast(nil, "event", event)
+	local toast, isNew, isQueued = addon.Toasts:Get(nil, "event", event)
 	if isNew then
 		if C.db.profile.colors.border then
 			toast:SetBorderColor(0.9, 0.75, 0.26)

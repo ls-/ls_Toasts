@@ -34,7 +34,7 @@ end
 
 local function Toast_SetUp(event, achievementID, alreadyEarned, criteriaDescription)
 	local _, name, points, _, _, _, _, _, _, icon, _, isGuildAchievement = GetAchievementInfo(achievementID)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	if criteriaDescription then
 		toast:SetTitle(L["ACHIEVEMENT_PROGRESSED"])

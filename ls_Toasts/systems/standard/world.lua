@@ -8,7 +8,7 @@ local next = _G.next
 
 -- Mine
 local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward, currencyRewards, itemReward)
-	local toast, isNew, isQueued = E:GetToast(nil, "quest_id", questID)
+	local toast, isNew, isQueued = addon.Toasts:Get(nil, "quest_id", questID)
 	if isUpdate and isNew then
 		toast:Release()
 
@@ -110,7 +110,7 @@ end
 
 local function QUEST_LOOT_RECEIVED(questID, itemLink)
 	--- QUEST_LOOT_RECEIVED may fire before QUEST_TURNED_IN
-	if not E:FindToast(nil, "quest_id", questID) then
+	if not addon.Toasts:Find(nil, "quest_id", questID) then
 		if not HaveQuestRewardData(questID) then
 			C_TaskQuest.RequestPreloadRewardData(questID)
 			C_Timer.After(0.5, function() QUEST_LOOT_RECEIVED(questID, itemLink) end)

@@ -30,7 +30,7 @@ end
 local function MissionToast_SetUp(event, garrisonType, missionID, isAdded)
 	local missionInfo = C_Garrison.GetBasicMissionInfo(missionID)
 	local rarity = missionInfo.isRare and 3 or 1
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	if isAdded then
 		toast:SetTitle(L["GARRISON_MISSION_ADDED"])
@@ -102,7 +102,7 @@ end
 local function FollowerToast_SetUp(event, garrisonType, followerTypeID, followerID, name, textureKit, level, quality, isUpgraded)
 	local followerInfo = C_Garrison.GetFollowerInfo(followerID)
 	local followerStrings = GarrisonFollowerOptions[followerTypeID].strings
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	if followerTypeID == Enum.GarrisonFollowerType.FollowerType_6_0_Boat then
 		toast:SetIconOffset(-2, -1)
@@ -168,7 +168,7 @@ end
 ------
 
 local function BuildingToast_SetUp(event, buildingName)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	toast:SetTitle(L["GARRISON_NEW_BUILDING"])
 	toast:SetText(buildingName)
@@ -205,7 +205,7 @@ end
 
 local function TalentToast_SetUp(event, garrisonType, talentID)
 	local talent = C_Garrison.GetTalentInfo(talentID)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	toast:SetTitle(treeIDToTalentText[talent.treeID] or garrTypeToTalentText[garrisonType])
 	toast:SetText(talent.name)

@@ -6,7 +6,7 @@ local _G = getfenv(0)
 
 -- Mine
 local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpReward, numItemRewards, isScenario, isScenarioBonusComplete)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 	local title = L["DUNGEON_COMPLETED"]
 	local soundFile = 17316 -- SOUNDKIT.LFG_REWARDS
 

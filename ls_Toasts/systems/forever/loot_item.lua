@@ -112,13 +112,13 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 	local toast, isNew, isQueued
 
 	-- Check if there's a toast for this item from another event
-	toast, isQueued = E:FindToast(nil, "item_id", itemID)
+	toast, isQueued = addon.Toasts:Find(nil, "item_id", itemID)
 	if toast then
 		if toast._data.event ~= event then
 			return
 		end
 	else
-		toast, isNew, isQueued = E:GetToast(event, "link", sanitizedLink)
+		toast, isNew, isQueued = addon.Toasts:Get(event, "link", sanitizedLink)
 	end
 
 	if isNew then

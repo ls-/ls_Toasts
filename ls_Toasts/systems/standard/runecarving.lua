@@ -26,7 +26,7 @@ end
 local function Toast_SetUp(event, powerID)
 	local info = C_LegendaryCrafting.GetRuneforgePowerInfo(powerID)
 	if info and info.name ~= "" then
-		local toast = E:GetToast()
+		local toast = addon.Toasts:Get()
 		local name = info.name
 		local color = ITEM_QUALITY_COLORS[5]
 

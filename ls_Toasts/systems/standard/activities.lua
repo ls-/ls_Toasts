@@ -20,7 +20,7 @@ end
 local function Toast_SetUp(event, perksActivityID)
 	local info = C_PerksActivities.GetPerksActivityInfo(perksActivityID)
 	if info and info.activityName ~= "" then
-		local toast = E:GetToast()
+		local toast = addon.Toasts:Get()
 
 		toast:SetTitle(L["ACTIVITIES_PROGRESSED"])
 		toast:SetText(info.activityName)

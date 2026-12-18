@@ -55,7 +55,7 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 
 	if payloadLink then
 		local sanitizedLink, originalLink = E:SanitizeLink(payloadLink)
-		toast, isNew = E:GetToast(event, "link", sanitizedLink)
+		toast, isNew = addon.Toasts:Get(event, "link", sanitizedLink)
 		if not isNew then return end
 
 		_, _, quality = C_Item.GetItemInfo(originalLink)
@@ -63,7 +63,7 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 		toast._data.link = sanitizedLink
 		toast._data.tooltip_link = originalLink
 	else
-		toast = E:GetToast()
+		toast = addon.Toasts:Get()
 	end
 
 	if entitlementType == Enum.WoWEntitlementType.Appearance then
@@ -162,7 +162,7 @@ local function GuildToast_OnClick()
 end
 
 local function GuildToast_SetUp(event, guildName)
-	local toast = E:GetToast()
+	local toast = addon.Toasts:Get()
 
 	toast:SetBackground("store")
 	toast:SetTitle(L["GUILD_RENAMED"])

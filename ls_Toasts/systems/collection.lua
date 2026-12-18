@@ -50,7 +50,7 @@ local function formatter(value)
 end
 
 local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
-	local toast, isNew, isQueued = E:GetToast(event, "collection_id", ID)
+	local toast, isNew, isQueued = addon.Toasts:Get(event, "collection_id", ID)
 	if isNew then
 		local color, name, icon, rarity, _
 
