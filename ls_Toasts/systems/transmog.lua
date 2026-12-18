@@ -35,18 +35,17 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 	local toast, isNew, isQueued = E:GetToast(nil, "source_id", sourceID)
 	if isNew then
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(1, 0.5, 1)
+			toast:SetBorderColor(1, 0.5, 1)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(1, 0.5, 1)
+			toast:SetIconBorderColor(1, 0.5, 1)
 		end
 
 		toast:SetBackground("transmog")
-		toast.Title:SetText(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(sourceInfo.icon)
-		toast.IconBorder:Show()
+		toast:SetTitle(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
+		toast:SetText(name)
+		toast:SetIconTexture(sourceInfo.icon)
 
 		toast._data.event = event
 		toast._data.link = link
@@ -58,11 +57,10 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("transmog"), C.db.profile.types.transmog.dnd)
 	else
-		toast.Title:SetText(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
+		toast:SetTitle(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
 
 		if not isQueued then
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:FadeOut()
 		end
 	end
 end

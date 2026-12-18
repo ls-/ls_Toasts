@@ -22,11 +22,10 @@ local function Toast_SetUp(event, perksActivityID)
 	if info and info.activityName ~= "" then
 		local toast = E:GetToast()
 
-		toast.Title:SetText(L["ACTIVITIES_PROGRESSED"])
-		toast.Text:SetText(info.activityName)
-		toast.Icon:SetAtlas("activities-toast-icon")
-		toast.IconText1:SetText(info.thresholdContributionAmount)
-		toast.IconBorder:Show()
+		toast:SetTitle(L["ACTIVITIES_PROGRESSED"])
+		toast:SetText(info.activityName)
+		toast:SetIconAtlas("activities-toast-icon")
+		toast:SetBottomIconText(info.thresholdContributionAmount)
 
 		toast._data.event = event
 		toast._data.activity_id = perksActivityID

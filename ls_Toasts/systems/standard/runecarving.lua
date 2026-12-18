@@ -35,17 +35,16 @@ local function Toast_SetUp(event, powerID)
 		end
 
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
+			toast:SetBorderColor(color.r, color.g, color.b)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+			toast:SetIconBorderColor(color.r, color.g, color.b)
 		end
 
-		toast.Title:SetText(L["YOU_RECEIVED"])
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(info.iconFileID)
-		toast.IconBorder:Show()
+		toast:SetTitle(L["YOU_RECEIVED"])
+		toast:SetText(name)
+		toast:SetIconTexture(info.iconFileID)
 
 		toast._data.event = event
 		toast._data.runecarving_id = powerID

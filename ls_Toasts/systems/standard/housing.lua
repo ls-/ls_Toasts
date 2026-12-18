@@ -8,10 +8,9 @@ local _G = getfenv(0)
 local function TaskToast_SetUp(event, taskName)
 	local toast = E:GetToast()
 
-	toast.Title:SetText(L["HOUSING_ENDEAVOR_COMPLETED"])
-	toast.Text:SetText(taskName)
-	toast.Icon:SetTexture("Interface\\ICONS\\UI_Homestone-64")
-	toast.IconBorder:Show()
+	toast:SetTitle(L["HOUSING_ENDEAVOR_COMPLETED"])
+	toast:SetText(taskName)
+	toast:SetIconTexture("Interface\\ICONS\\UI_Homestone-64")
 
 	toast._data.event = event
 	toast._data.sound_file = C.db.profile.types.housing.sfx and 333048 -- SOUNDKIT.HOUSING_ENDEAVORS_TASK_COMPLETE_TOAST
@@ -46,10 +45,10 @@ local houseItemIcons = {
 local function ItemToast_SetUp(event, itemType, itemName, itemIcon, decorID)
 	local toast = E:GetToast()
 
-	toast.Title:SetText(houseItemTitles[itemType])
-	toast.Text:SetText(itemName)
-	toast.Icon:SetTexture(itemIcon or houseItemIcons[itemType])
-	toast.IconBorder:SetShown(not decorID)
+	toast:SetTitle(houseItemTitles[itemType])
+	toast:SetText(itemName)
+	toast:SetIconTexture(itemIcon or houseItemIcons[itemType])
+	toast:SetIconBorderShown(not decorID)
 
 	toast._data.event = event
 	toast._data.decor_id = decorID

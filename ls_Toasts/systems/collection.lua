@@ -79,24 +79,23 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 
 		if rarity and rarity >= C.db.profile.colors.threshold then
 			if color and C.db.profile.colors.name then
-				toast.Text:SetTextColor(color.r, color.g, color.b)
+				toast:SetTextColor(color.r, color.g, color.b)
 			end
 
 			if color and C.db.profile.colors.border then
-				toast.Border:SetVertexColor(color.r, color.g, color.b)
+				toast:SetBorderColor(color.r, color.g, color.b)
 			end
 
 			if color and C.db.profile.colors.icon_border then
-				toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+				toast:SetIconBorderColor(color.r, color.g, color.b)
 			end
 		end
 
 		toast:SetBackground("collection")
-		toast.Title:SetText(L["YOU_COLLECTED"])
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(icon)
-		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedText(1, formatter)
+		toast:SetTitle(L["YOU_COLLECTED"])
+		toast:SetText(name)
+		toast:SetIconTexture(icon)
+		toast:SetAnimatedBottomIconText(1, formatter)
 
 		toast._data.collection_id = ID
 		toast._data.count = 1
@@ -112,15 +111,11 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 		toast:Spawn(addon:GetAnchorIDForType("collection"), C.db.profile.types.collection.dnd)
 	else
 		toast._data.count = toast._data.count + 1
-		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
+		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
 
 		if not isQueued then
-			toast.IconText2:SetText("+1")
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:SetMiddleIconText("+1")
+			toast:FadeOut()
 		end
 	end
 end

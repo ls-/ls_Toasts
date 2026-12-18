@@ -75,14 +75,14 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 				soundFile = 51561 -- SOUNDKIT.UI_WARFORGED_ITEM_LOOT_TOAST
 				bgTexture = "upgrade"
 
-				toast.Arrows:SetTextureByQuality(quality)
+				toast:SetArrowsTextureByQuality(quality)
 			elseif isLegendary then
 				title = L["ITEM_LEGENDARY"]
 				soundFile = 63971 -- SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
 				bgTexture = "legendary"
 
-				if not toast.Dragon.isHidden then
-					toast.Dragon:Show()
+				if toast:CanShowDragon() then
+					toast:SetDragonShown(true)
 				end
 			elseif isAzerite then
 				title = L["ITEM_AZERITE_EMPOWERED"]
@@ -98,8 +98,7 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 
 				rollType = rollTypes[rollType]
 				if rollType then
-					toast.IconText3:SetFormattedText(ROLL_TEMPLATE, roll, rollType)
-					toast.IconText3BG:Show()
+					toast:SetFormattedTopIconText(ROLL_TEMPLATE, roll, rollType)
 				end
 			end
 
@@ -113,11 +112,11 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 				end
 
 				if C.db.profile.colors.border then
-					toast.Border:SetVertexColor(color.r, color.g, color.b)
+					toast:SetBorderColor(color.r, color.g, color.b)
 				end
 
 				if C.db.profile.colors.icon_border then
-					toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+					toast:SetIconBorderColor(color.r, color.g, color.b)
 				end
 			end
 
@@ -133,11 +132,10 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 				toast:SetBackground(bgTexture)
 			end
 
-			toast.Title:SetText(title)
-			toast.Text:SetText(name)
-			toast.Icon:SetTexture(icon)
-			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedText(quantity, formatter)
+			toast:SetTitle(title)
+			toast:SetText(name)
+			toast:SetIconTexture(icon)
+			toast:SetAnimatedBottomIconText(quantity, formatter)
 
 			toast._data.count = quantity
 			toast._data.event = event
@@ -156,15 +154,11 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 			toast:Spawn(addon:GetAnchorIDForType("loot_special"), C.db.profile.types.loot_special.dnd)
 		else
 			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedText(toast._data.count, formatter)
+			toast:SetAnimatedBottomIconText(toast._data.count, formatter)
 
 			if not isQueued then
-				toast.IconText2:SetText("+" .. quantity)
-				toast.IconText2.Blink:Stop()
-				toast.IconText2.Blink:Play()
-
-				toast.AnimOut:Stop()
-				toast.AnimOut:Play()
+				toast:SetMiddleIconText("+" .. quantity)
+				toast:FadeOut()
 			end
 		end
 	end

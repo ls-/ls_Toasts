@@ -19,11 +19,11 @@ local function Toast_SetUp(event, quantity)
 	local toast, isNew, isQueued = E:GetToast(nil, "event", event)
 	if isNew then
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(0.9, 0.75, 0.26)
+			toast:SetBorderColor(0.9, 0.75, 0.26)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(0.9, 0.75, 0.26)
+			toast:SetIconBorderColor(0.9, 0.75, 0.26)
 		end
 
 		local texture = "Interface\\Icons\\INV_Misc_Coin_02"
@@ -33,10 +33,9 @@ local function Toast_SetUp(event, quantity)
 			texture = "Interface\\Icons\\INV_Misc_Coin_04"
 		end
 
-		toast.Title:SetText(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
-		toast.Text:SetAnimatedText(quantity, formatter)
-		toast.Icon:SetTexture(texture)
-		toast.IconBorder:Show()
+		toast:SetTitle(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetAnimatedText(quantity, formatter)
+		toast:SetIconTexture(texture)
 
 		toast._data.count = quantity
 		toast._data.event = event
@@ -47,19 +46,18 @@ local function Toast_SetUp(event, quantity)
 	else
 		toast._data.count = toast._data.count + quantity
 		if m_abs(toast._data.count) < 100 then
-			toast.Icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_06")
+			toast:SetIconTexture("Interface\\Icons\\INV_Misc_Coin_06")
 		elseif m_abs(toast._data.count) < 10000 then
-			toast.Icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_04")
+			toast:SetIconTexture("Interface\\Icons\\INV_Misc_Coin_04")
 		else
-			toast.Icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02")
+			toast:SetIconTexture("Interface\\Icons\\INV_Misc_Coin_02")
 		end
 
-		toast.Title:SetText(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
-		toast.Text:SetAnimatedText(toast._data.count, formatter)
+		toast:SetTitle(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetAnimatedText(toast._data.count, formatter)
 
 		if not isQueued then
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:FadeOut()
 		end
 	end
 end

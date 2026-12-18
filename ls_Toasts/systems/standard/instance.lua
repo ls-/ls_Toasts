@@ -7,7 +7,8 @@ local _G = getfenv(0)
 -- Mine
 local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpReward, numItemRewards, isScenario, isScenarioBonusComplete)
 	local toast = E:GetToast()
-	local soundFile
+	local title = L["DUNGEON_COMPLETED"]
+	local soundFile = 17316 -- SOUNDKIT.LFG_REWARDS
 
 	if moneyReward and moneyReward > 0 then
 		local texture = "Interface\\Icons\\INV_Misc_Coin_02"
@@ -17,11 +18,11 @@ local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpR
 			texture = "Interface\\Icons\\INV_Misc_Coin_04"
 		end
 
-		toast.Slots:Add("money", texture, moneyReward)
+		toast:AddSlot("money", texture, moneyReward)
 	end
 
 	if xpReward and xpReward > 0 and not IsXPUserDisabled() and not GameRulesUtil.IsPlayerAtEffectiveMaxLevel() then
-		toast.Slots:Add("xp", "Interface\\Icons\\xp_icon", xpReward)
+		toast:AddSlot("xp", "Interface\\Icons\\xp_icon", xpReward)
 	end
 
 	for i = 1, numItemRewards or 0 do
@@ -30,34 +31,27 @@ local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpR
 			local _, _, _, _, texture = C_Item.GetItemInfoInstant(link)
 			texture = texture or "Interface\\Icons\\INV_Box_02"
 
-			toast.Slots:Add("item", texture, 1, link)
+			toast:AddSlot("item", texture, 1, link)
 		end
 	end
 
 	if isScenario then
-		if isScenarioBonusComplete then
-			toast.IconText3:SetText("|A:recipetoast-icon-star:0:0:0:0|a")
-			toast.IconText3BG:Show()
-		end
-
-		toast.Title:SetText(L["SCENARIO_COMPLETED"])
-
+		title = L["SCENARIO_COMPLETED"]
 		soundFile = 31754 -- SOUNDKIT.UI_SCENARIO_ENDING
+
+		if isScenarioBonusComplete then
+			toast:SetTopIconText("|A:recipetoast-icon-star:0:0:0:0|a")
+		end
 	else
 		if subTypeID == LFG_SUBTYPEID_HEROIC then
-			toast.IconText3:SetText("|A:ui-hud-minimap-guildbanner-heroic-large:0:0:0:0|a")
-			toast.IconText3BG:Show()
+			toast:SetTopIconText("|A:ui-hud-minimap-guildbanner-heroic-large:0:0:0:0|a")
 		end
-
-		toast.Title:SetText(L["DUNGEON_COMPLETED"])
-
-		soundFile = 17316 -- SOUNDKIT.LFG_REWARDS
 	end
 
 	toast:SetBackground("dungeon")
-	toast.Text:SetText(name)
-	toast.Icon:SetTexture(textureFile or "Interface\\LFGFrame\\LFGIcon-Dungeon")
-	toast.IconBorder:Show()
+	toast:SetTitle(title)
+	toast:SetText(name)
+	toast:SetIconTexture(textureFile or "Interface\\LFGFrame\\LFGIcon-Dungeon")
 
 	toast._data.event = event
 	toast._data.sound_file = C.db.profile.types.instance.sfx and soundFile

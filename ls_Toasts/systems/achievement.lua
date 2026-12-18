@@ -37,36 +37,34 @@ local function Toast_SetUp(event, achievementID, alreadyEarned, criteriaDescript
 	local toast = E:GetToast()
 
 	if criteriaDescription then
-		toast.Title:SetText(L["ACHIEVEMENT_PROGRESSED"])
-		toast.Text:SetText(criteriaDescription)
-
-		toast.IconText1:SetText("")
+		toast:SetTitle(L["ACHIEVEMENT_PROGRESSED"])
+		toast:SetText(criteriaDescription)
+		toast:SetBottomIconText("")
 	else
-		toast.Title:SetText(isGuildAchievement and L["GUILD_ACHIEVEMENT_UNLOCKED"] or L["ACHIEVEMENT_UNLOCKED"])
-		toast.Text:SetText(name)
+		toast:SetTitle(isGuildAchievement and L["GUILD_ACHIEVEMENT_UNLOCKED"] or L["ACHIEVEMENT_UNLOCKED"])
+		toast:SetText(name)
 
-		if not toast:ShouldHideLeaves() then
-			toast:ShowLeaves()
+		if toast:CanShowLeaves() then
+			toast:SetLeavesShown(true)
 		end
 
 		if alreadyEarned then
-			toast.IconText1:SetText("")
+			toast:SetBottomIconText("")
 		else
 			if C.db.profile.colors.border then
-				toast.Border:SetVertexColor(1, 0.675, 0.125) -- ACHIEVEMENT_GOLD_BORDER_COLOR
+				toast:SetBorderColor(1, 0.675, 0.125) -- ACHIEVEMENT_GOLD_BORDER_COLOR
 				toast:SetLeavesVertexColor(1, 0.675, 0.125)
 			end
 
 			if C.db.profile.colors.icon_border then
-				toast.IconBorder:SetVertexColor(1, 0.675, 0.125)
+				toast:SetIconBorderColor(1, 0.675, 0.125)
 			end
 
-			toast.IconText1:SetText(points == 0 and "" or points)
+			toast:SetBottomIconText(points == 0 and "" or points)
 		end
 	end
 
-	toast.Icon:SetTexture(icon)
-	toast.IconBorder:Show()
+	toast:SetIconTexture(icon)
 
 	toast._data.event = event
 	toast._data.ach_id = achievementID

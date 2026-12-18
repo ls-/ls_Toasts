@@ -15,62 +15,343 @@ local freeToasts = {}
 local toasts = {}
 
 -- Base Toast
-local function toast_OnShow(self)
-	if self._data.init_show then
-		if self._data.sound_file then
-			PlaySound(self._data.sound_file)
+local toast_proto = {}
+do
+	function toast_proto:OnShow()
+		if self._data.init_show then
+			if self._data.sound_file then
+				PlaySound(self._data.sound_file)
+			end
+
+			self:FadeIn(self._data.vfx)
+			self:FadeOut()
+
+			self._data.init_show = false
+		end
+	end
+
+	function toast_proto:OnClick(button)
+		if button == "RightButton" then
+			self:Release()
+		end
+	end
+
+	function toast_proto:OnEnter()
+		local quadrant = E:GetScreenQuadrant(self)
+		local p, rP, x, y = "TOPLEFT", "BOTTOMRIGHT", -2, 2
+
+		if quadrant == "BOTTOMLEFT" or quadrant == "BOTTOM" then
+			p, rP, x, y = "BOTTOMLEFT", "TOPRIGHT", -2, -2
+		elseif quadrant == "TOPRIGHT" or quadrant == "RIGHT" then
+			p, rP, x, y = "TOPRIGHT", "BOTTOMLEFT", 2, 2
+		elseif quadrant == "BOTTOMRIGHT" then
+			p, rP, x, y = "BOTTOMRIGHT", "TOPLEFT", 2, -2
 		end
 
-		if self._data.vfx then
+		addon.Tooltip:SetAnchor(self, p, rP, x, y)
+
+		self:StopFadeOut()
+	end
+
+	function toast_proto:OnLeave()
+		BattlePetTooltip:Hide()
+		GameTooltip:Hide()
+		GarrisonFollowerTooltip:Hide()
+		GarrisonShipyardFollowerTooltip:Hide()
+
+		self:FadeOut()
+	end
+
+	function toast_proto:FadeIn(showVFX)
+		if showVFX then
 			self.AnimInFull:Play()
 		else
 			self.AnimInReduced:Play()
 		end
+	end
 
+	function toast_proto:StopFadeIn()
+		self.AnimInFull:Stop()
+		self.AnimInReduced:Stop()
+	end
+
+	function toast_proto:FadeOut()
+		self.AnimOut:Stop()
 		self.AnimOut:Play()
-
-		self._data.init_show = false
-	end
-end
-
-local function toast_OnClick(self, button)
-	if button == "RightButton" then
-		self:Release()
-	end
-end
-
-local function toast_OnEnter(self)
-	local quadrant = E:GetScreenQuadrant(self)
-	local p, rP, x, y = "TOPLEFT", "BOTTOMRIGHT", -2, 2
-
-	if quadrant == "BOTTOMLEFT" or quadrant == "BOTTOM" then
-		p, rP, x, y = "BOTTOMLEFT", "TOPRIGHT", -2, -2
-	elseif quadrant == "TOPRIGHT" or quadrant == "RIGHT" then
-		p, rP, x, y = "TOPRIGHT", "BOTTOMLEFT", 2, 2
-	elseif quadrant == "BOTTOMRIGHT" then
-		p, rP, x, y = "BOTTOMRIGHT", "TOPLEFT", 2, -2
 	end
 
-	addon.Tooltip:SetAnchor(self, p, rP, x, y)
+	function toast_proto:StopFadeOut()
+		self.AnimOut:Stop()
+		self:SetAlpha(1)
+	end
 
-	self.AnimOut:Stop()
-	self:SetAlpha(1)
-end
+	local order = 0
+	function toast_proto:Spawn(anchorID, isDND)
+		order = order + 1
 
-local function toast_OnLeave(self)
-	BattlePetTooltip:Hide()
-	GameTooltip:Hide()
-	GarrisonFollowerTooltip:Hide()
-	GarrisonShipyardFollowerTooltip:Hide()
+		self._data.anchor = anchorID
+		self._data.dnd = isDND
+		self._data.order = order
 
-	self.AnimOut:Play()
+		local config = addon:GetAnchorConfigByID(anchorID)
+
+		self:SetScale(config.scale)
+		self.AnimOut.Anim1:SetStartDelay(config.fadeout_delay)
+
+		P:Queue(self, anchorID)
+
+		P.CallbackHandler:Fire("ToastSpawned", self)
+	end
+
+	function toast_proto:Release()
+		self:SetParent(UIParent)
+		self:ClearAllPoints()
+		self:SetAlpha(1)
+		self:Hide()
+		self:SetScript("OnClick", self.OnClick)
+		self:SetScript("OnEnter", self.OnEnter)
+
+		self:HideArrows()
+		self:StopFadeIn()
+		self:StopFadeOut()
+		self:SetLeavesShown(false)
+		self:SetDragonShown(false)
+		self:SetIconOffset(0, 0)
+		self:SetIconSize(42, 42)
+		self:SetIconBorderShown(true)
+		self:SetIconHighlightShown(false)
+		self:ResetBottomIconText()
+		self:ResetMiddleIconText()
+		self:ResetTopIconText()
+		self:ResetText()
+		self:SetTitle("")
+		self:ResetSlots()
+
+		P:ResetSkin(self)
+
+		-- a toast that's recycled before spawning
+		if self._data.anchor then
+			P:Dequeue(self, self._data.anchor)
+		end
+
+		t_wipe(self._data)
+		t_insert(freeToasts, self)
+
+		self._data.init_show = true
+
+		P.CallbackHandler:Fire("ToastReleased", self)
+	end
+
+	function toast_proto:SetBackground(id)
+		local skin = P:GetSkin(C.db.profile.skin)
+
+		if not skin.bg[id] then
+			id = "default"
+		end
+
+		if type(skin.bg[id].texture) == "table" then
+			self.Background:SetColorTexture(unpack(skin.bg[id].texture))
+			self.Background:SetHorizTile(false)
+			self.Background:SetVertTile(false)
+			self.Background:SetTexCoord(1, 0, 1, 0)
+		else
+			if skin.bg[id].tile then
+				self.Background:SetTexture(skin.bg[id].texture, "REPEAT", "REPEAT")
+				self.Background:SetHorizTile(true)
+				self.Background:SetVertTile(true)
+				self.Background:SetTexCoord(1, 0, 1, 0)
+			else
+				self.Background:SetTexture(skin.bg[id].texture)
+				self.Background:SetHorizTile(false)
+				self.Background:SetVertTile(false)
+				self.Background:SetTexCoord(unpack(skin.bg[id].tex_coords))
+			end
+		end
+
+		self.Background:SetVertexColor(unpack(skin.bg[id].color))
+	end
+
+	function toast_proto:SetBorderColor(...)
+		self.Border:SetVertexColor(...) -- ACHIEVEMENT_GOLD_BORDER_COLOR
+	end
+
+	function toast_proto:SetTitle(...)
+		self.Title:SetText(...)
+	end
+
+	function toast_proto:SetFormattedTitle(...)
+		self.Title:SetFormattedText(...)
+	end
+
+	function toast_proto:SetText(...)
+		self.Text:SetText(...)
+	end
+
+	function toast_proto:SetFormattedText(...)
+		self.Text:SetFormattedText(...)
+	end
+
+	function toast_proto:SetAnimatedText(...)
+		self.Text:SetAnimatedText(...)
+	end
+
+	function toast_proto:ResetText()
+		self.Text:ResetText()
+	end
+
+	function toast_proto:SetTextColor(...)
+		self.Text:SetTextColor(...)
+	end
+
+	function toast_proto:SetIconTexture(texture, l, r, t, b)
+		self.Icon:SetTexture(texture)
+
+		if l then
+			self.Icon:SetTexCoord(l, r, t, b)
+		end
+	end
+
+	function toast_proto:SetIconAtlas(atlas, resetTexCoords)
+		self.Icon:SetAtlas(atlas, false, nil, resetTexCoords or false)
+	end
+
+	function toast_proto:SetIconSize(...)
+		self.Icon:SetSize(...)
+	end
+
+	function toast_proto:SetIconOffset(...)
+		self.Icon:SetPoint("TOPLEFT", ...)
+	end
+
+	function toast_proto:SetIconBorderColor(...)
+		self.IconBorder:SetVertexColor(...)
+	end
+
+	function toast_proto:SetIconBorderShown(...)
+		self.IconBorder:SetShown(...)
+	end
+
+	function toast_proto:SetBottomIconText(text)
+		self.IconText1:SetText(text)
+		self.IconText1Background:SetShown(text ~= "")
+	end
+
+	function toast_proto:SetFormattedBottomIconText(...)
+		self.IconText1:SetFormattedText(...)
+		self.IconText1Background:Show()
+	end
+
+	function toast_proto:SetAnimatedBottomIconText(text, formatter)
+		self.IconText1:SetAnimatedText(text, formatter)
+		self.IconText1Background:SetShown(formatter(text) ~= "")
+	end
+
+	function toast_proto:ResetBottomIconText()
+		self.IconText1:ResetText()
+		self.IconText1Background:Hide()
+	end
+
+	function toast_proto:SetMiddleIconText(...)
+		self.IconText2:SetText(...)
+		self.IconText2.Blink:Stop()
+		self.IconText2.Blink:Play()
+	end
+
+	function toast_proto:SetFormattedMiddleIconText(...)
+		self.IconText2:SetFormattedText(...)
+		self.IconText2.Blink:Stop()
+		self.IconText2.Blink:Play()
+	end
+
+	function toast_proto:SetAnimatedMiddleIconText(text, formatter)
+		self.IconText2:SetAnimatedText(text, formatter)
+		self.IconText2.Blink:Stop()
+		self.IconText2.Blink:Play()
+	end
+
+	function toast_proto:ResetMiddleIconText()
+		self.IconText2:ResetText()
+		self.IconText2.Blink:Stop()
+	end
+
+	function toast_proto:SetTopIconText(text)
+		self.IconText3:SetText(text)
+		self.IconText3Background:SetShown(text ~= "")
+	end
+
+	function toast_proto:SetFormattedTopIconText(...)
+		self.IconText3:SetFormattedText(...)
+		self.IconText3Background:Show()
+	end
+
+	function toast_proto:SetAnimatedTopIconText(text, formatter)
+		self.IconText3:SetAnimatedText(text, formatter)
+		self.IconText3Background:SetShown(formatter(text) ~= "")
+	end
+
+	function toast_proto:ResetTopIconText()
+		self.IconText3:ResetText()
+		self.IconText3Background:Hide()
+	end
+
+	function toast_proto:SetIconHighlightShown(...)
+		self.IconHighlight:SetShown(...)
+	end
+
+	function toast_proto:CanShowIconHighlight()
+		return not self.IconHighlight.isHidden
+	end
+
+	function toast_proto:SetLeavesShown(...)
+		for i = 1, #self.Leaves do
+			self.Leaves[i]:SetShown(...)
+		end
+	end
+
+	function toast_proto:CanShowLeaves()
+		return not self.Leaves.isHidden
+	end
+
+	function toast_proto:SetLeavesVertexColor(...)
+		for i = 1, #self.Leaves do
+			self.Leaves[i]:SetVertexColor(...)
+		end
+	end
+
+	function toast_proto:SetDragonShown(...)
+		self.Dragon:SetShown(...)
+	end
+
+	function toast_proto:CanShowDragon()
+		return not self.Dragon.isHidden
+	end
+
+	function toast_proto:AddSlot(...)
+		self.Slots:Add(...)
+	end
+
+	function toast_proto:ResetSlots()
+		self.Slots:Reset()
+	end
+
+	function toast_proto:SetArrowsTextureByQuality(...)
+		self.Arrows:SetTextureByQuality(...)
+	end
+
+	function toast_proto:ShowArrows()
+		self.Arrows:Play()
+	end
+
+	function toast_proto:HideArrows()
+		self.Arrows:Stop()
+	end
 end
 
 local function toastAnimIn_OnFinished(self)
 	local toast = self:GetParent()
 
 	if toast._data.show_arrows then
-		toast.Arrows:Play()
+		toast:ShowArrows()
 
 		toast._data.show_arrows = false
 	end
@@ -80,116 +361,24 @@ local function toastAnimOut_OnFinished(self)
 	self:GetParent():Release()
 end
 
-local order = 0
-local function toast_Spawn(self, anchorID, isDND)
-	order = order + 1
-
-	self._data.anchor = anchorID
-	self._data.dnd = isDND
-	self._data.order = order
-
-	local config = addon:GetAnchorConfigByID(anchorID)
-
-	self:SetScale(config.scale)
-	self.AnimOut.Anim1:SetStartDelay(config.fadeout_delay)
-
-	P:Queue(self, anchorID)
-
-	P.CallbackHandler:Fire("ToastSpawned", self)
-end
-
-local function toast_Release(self)
-	self:SetParent(UIParent)
-	self:ClearAllPoints()
-	self:SetAlpha(1)
-	self:Hide()
-	self:SetScript("OnClick", toast_OnClick)
-	self:SetScript("OnEnter", toast_OnEnter)
-
-	self.Arrows:Stop()
-	self.AnimInFull:Stop()
-	self.AnimInReduced:Stop()
-	self.AnimOut:Stop()
-	self:HideLeaves()
-	self.Dragon:Hide()
-	self.Icon:ClearAllPoints()
-	self.Icon:SetPoint("TOPLEFT", 0, 0)
-	self.Icon:SetSize(42, 42)
-	self.IconBorder:Hide()
-	self.IconHL:Hide()
-	self.IconText1:ResetText()
-	self.IconText1BG:Hide()
-	self.IconText2:ResetText()
-	self.IconText2.Blink:Stop()
-	self.IconText3:ResetText()
-	self.IconText3BG:Hide()
-	self.Text:ResetText()
-	self.Title:SetText("")
-
-	P:ResetSkin(self)
-
-	self.Slots:Reset()
-
-	-- a toast that's recycled before spawning
-	if self._data.anchor then
-		P:Dequeue(self, self._data.anchor)
-	end
-
-	t_wipe(self._data)
-	t_insert(freeToasts, self)
-
-	self._data.init_show = true
-
-	P.CallbackHandler:Fire("ToastReleased", self)
-end
-
-local function toast_SetBackground(self, id)
-	local skin = P:GetSkin(C.db.profile.skin)
-
-	if not skin.bg[id] then
-		id = "default"
-	end
-
-	if type(skin.bg[id].texture) == "table" then
-		self.BG:SetColorTexture(unpack(skin.bg[id].texture))
-		self.BG:SetHorizTile(false)
-		self.BG:SetVertTile(false)
-		self.BG:SetTexCoord(1, 0, 1, 0)
-	else
-		if skin.bg[id].tile then
-			self.BG:SetTexture(skin.bg[id].texture, "REPEAT", "REPEAT")
-			self.BG:SetHorizTile(true)
-			self.BG:SetVertTile(true)
-			self.BG:SetTexCoord(1, 0, 1, 0)
-		else
-			self.BG:SetTexture(skin.bg[id].texture)
-			self.BG:SetHorizTile(false)
-			self.BG:SetVertTile(false)
-			self.BG:SetTexCoord(unpack(skin.bg[id].tex_coords))
-		end
-	end
-
-	self.BG:SetVertexColor(unpack(skin.bg[id].color))
-end
-
 local num = 0
 local function constructToast()
 	num = num + 1
 
-	local toast = CreateFrame("Button", "LSToast" .. num, UIParent)
+	local toast = Mixin(CreateFrame("Button", "LSToast" .. num, UIParent), toast_proto)
 	toast:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	toast:SetFlattensRenderLayers(true)
 	toast:SetFrameStrata(C.db.profile.strata)
 	toast:SetSize(224, 48)
 	toast:Hide()
-	toast:SetScript("OnShow", toast_OnShow)
-	toast:SetScript("OnClick", toast_OnClick)
-	toast:SetScript("OnEnter", toast_OnEnter)
-	toast:SetScript("OnLeave", toast_OnLeave)
+	toast:SetScript("OnShow", toast.OnShow)
+	toast:SetScript("OnClick", toast.OnClick)
+	toast:SetScript("OnEnter", toast.OnEnter)
+	toast:SetScript("OnLeave", toast.OnLeave)
 
 	local bg = toast:CreateTexture(nil, "BACKGROUND", nil, -8)
 	bg:SetAllPoints()
-	toast.BG = bg
+	toast.Background = bg
 
 	local border = addon.Border:Create(toast, "BACKGROUND", 1)
 	toast.Border = border
@@ -213,8 +402,9 @@ local function constructToast()
 	textBG:SetTexture("Interface\\AddOns\\ls_Toasts\\assets\\text-bg")
 	textBG:SetTexCoord(1 / 256, 173 / 256, 1 / 64, 45 / 64)
 	textBG:SetVertexColor(0, 0, 0)
-	toast.TextBG = textBG
+	toast.TextBackground = textBG
 
+	-- ! move to a separate file
 	-- .Leaves
 	do
 		local leaves = {}
@@ -240,33 +430,6 @@ local function constructToast()
 		leafBR:SetSize(64 / 2, 36 / 2)
 		leafBR:Hide()
 		t_insert(leaves, leafBR)
-
-		-- TODO: Rewrite toasts with mixin and object pools
-		function toast:ShowLeaves()
-			for i = 1, #self.Leaves do
-				self.Leaves[i]:Show()
-			end
-		end
-
-		function toast:HideLeaves()
-			for i = 1, #self.Leaves do
-				self.Leaves[i]:Hide()
-			end
-		end
-
-		function toast:AreLeavesShown()
-			return self.Leaves[1]:IsShown()
-		end
-
-		function toast:SetLeavesVertexColor(...)
-			for i = 1, #self.Leaves do
-				self.Leaves[i]:SetVertexColor(...)
-			end
-		end
-
-		function toast:ShouldHideLeaves()
-			return self.Leaves.isHidden
-		end
 	end
 
 	local iconParent = CreateFrame("Frame", nil, toast)
@@ -284,10 +447,9 @@ local function constructToast()
 	local iconHL = iconParent:CreateTexture(nil, "BACKGROUND", nil, 3)
 	iconHL:SetAllPoints()
 	iconHL:Hide()
-	toast.IconHL = iconHL
+	toast.IconHighlight = iconHL
 
 	local iconBorder = addon.Border:Create(iconParent, "BACKGROUND", 5)
-	iconBorder:Hide()
 	toast.IconBorder = iconBorder
 
 	local dragon = iconParent:CreateTexture(nil, "BACKGROUND", nil, 6)
@@ -310,7 +472,7 @@ local function constructToast()
 	iconText1BG:SetColorTexture(1, 1, 1, 1)
 	iconText1BG:SetGradient("VERTICAL", {r = 0, g = 0, b = 0, a = 0.85}, {r = 0, g = 0, b = 0, a = 0})
 	iconText1BG:Hide()
-	toast.IconText1BG = iconText1BG
+	toast.IconText1Background = iconText1BG
 
 	local iconText2 = addon.AnimatedText:Create(iconParent, "ARTWORK")
 	iconText2:SetPoint("BOTTOMRIGHT", iconText1, "TOPRIGHT", 0, 2)
@@ -324,20 +486,20 @@ local function constructToast()
 		iconText2.Blink = ag
 
 		local anim = ag:CreateAnimation("Alpha")
-		anim:SetChildKey("IconText2")
+		anim:SetTarget(iconText2)
 		anim:SetOrder(1)
 		anim:SetFromAlpha(1)
 		anim:SetToAlpha(0)
 		anim:SetDuration(0)
 
-		anim:SetChildKey("IconText2")
+		anim:SetTarget(iconText2)
 		anim:SetOrder(2)
 		anim:SetFromAlpha(0)
 		anim:SetToAlpha(1)
 		anim:SetDuration(0.2)
 
 		anim = ag:CreateAnimation("Alpha")
-		anim:SetChildKey("IconText2")
+		anim:SetTarget(iconText2)
 		anim:SetOrder(3)
 		anim:SetFromAlpha(1)
 		anim:SetToAlpha(0)
@@ -356,7 +518,7 @@ local function constructToast()
 	iconText3BG:SetColorTexture(1, 1, 1, 1)
 	iconText3BG:SetGradient("VERTICAL", {r = 0, g = 0, b = 0, a = 0}, {r = 0, g = 0, b = 0, a = 0.85})
 	iconText3BG:Hide()
-	toast.IconText3BG = iconText3BG
+	toast.IconText3Background = iconText3BG
 
 	toast.Arrows = addon.Arrows:Create(iconParent)
 
@@ -390,7 +552,7 @@ local function constructToast()
 		ag.Anim1 = anim
 
 		anim = ag:CreateAnimation("Alpha")
-		anim:SetChildKey("Glow")
+		anim:SetTarget(glow)
 		anim:SetOrder(2)
 		anim:SetFromAlpha(0)
 		anim:SetToAlpha(1)
@@ -398,7 +560,7 @@ local function constructToast()
 		ag.Anim2 = anim
 
 		anim = ag:CreateAnimation("Alpha")
-		anim:SetChildKey("Glow")
+		anim:SetTarget(glow)
 		anim:SetOrder(3)
 		anim:SetFromAlpha(1)
 		anim:SetToAlpha(0)
@@ -406,7 +568,7 @@ local function constructToast()
 		ag.Anim3 = anim
 
 		anim = ag:CreateAnimation("Alpha")
-		anim:SetChildKey("Shine")
+		anim:SetTarget(shine)
 		anim:SetOrder(2)
 		anim:SetFromAlpha(0)
 		anim:SetToAlpha(1)
@@ -414,13 +576,13 @@ local function constructToast()
 		ag.Anim4 = anim
 
 		anim = ag:CreateAnimation("Translation")
-		anim:SetChildKey("Shine")
+		anim:SetTarget(shine)
 		anim:SetOrder(3)
 		anim:SetDuration(0.85)
 		ag.Anim5 = anim
 
 		anim = ag:CreateAnimation("Alpha")
-		anim:SetChildKey("Shine")
+		anim:SetTarget(shine)
 		anim:SetOrder(3)
 		anim:SetFromAlpha(1)
 		anim:SetToAlpha(0)
@@ -457,11 +619,6 @@ local function constructToast()
 	toast._data = {
 		init_show = true,
 	}
-
-	toast.Release = toast_Release
-	toast.Recycle = toast_Release -- Deprecated
-	toast.Spawn = toast_Spawn
-	toast.SetBackground = toast_SetBackground
 
 	P:SetSkin(toast, C.db.profile.skin)
 

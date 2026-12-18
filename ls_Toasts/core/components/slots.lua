@@ -74,8 +74,7 @@ do
 	local CURRENCY_TEMPLATE = "%s |T%s:0:0:0:0:64:64:4:60:4:60|t"
 
 	function slot_proto:OnEnter()
-		self:GetParent().AnimOut:Stop()
-		self:GetParent():SetAlpha(1)
+		self:GetParent():StopFadeOut()
 
 		local quadrant = E:GetScreenQuadrant(self)
 		local p, rP, x, y = "TOPLEFT", "BOTTOMRIGHT", -2, 2
@@ -102,7 +101,7 @@ do
 	end
 
 	function slot_proto:OnLeave()
-		self:GetParent().AnimOut:Play()
+		self:GetParent():FadeOut()
 
 		GameTooltip:Hide()
 	end

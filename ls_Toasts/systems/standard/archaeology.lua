@@ -13,16 +13,16 @@ local function DigsiteToast_SetUp(event, researchFieldID)
 	local raceName, raceTexture = GetArchaeologyRaceInfoByID(researchFieldID)
 
 	if C.db.profile.colors.border then
-		toast.Border:SetVertexColor(0.9, 0.4, 0.1)
+		toast:SetBorderColor(0.9, 0.4, 0.1)
 	end
 
 	toast:SetBackground("archaeology")
-	toast.Title:SetText(L["DIGSITE_COMPLETED"])
-	toast.Text:SetText(raceName)
-	toast.Icon:SetPoint("TOPLEFT", 1, 3)
-	toast.Icon:SetSize(40, 48)
-	toast.Icon:SetTexture(raceTexture)
-	toast.Icon:SetTexCoord(0 / 128, 74 / 128, 0 / 128, 88 / 128)
+	toast:SetTitle(L["DIGSITE_COMPLETED"])
+	toast:SetText(raceName)
+	toast:SetIconOffset(1, 3)
+	toast:SetIconSize(40, 48)
+	toast:SetIconTexture(raceTexture, 0 / 128, 74 / 128, 0 / 128, 88 / 128)
+	toast:SetIconBorderShown(false)
 
 	toast._data.event = event
 	toast._data.sound_file = C.db.profile.types.archaeology.sfx and 38326 -- SOUNDKIT.UI_DIG_SITE_COMPLETION_TOAST
@@ -72,18 +72,17 @@ local function FragmentToast_SetUp(event, link, quantity)
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then
 			if C.db.profile.colors.border then
-				toast.Border:SetVertexColor(0.9, 0.4, 0.1)
+				toast:SetBorderColor(0.9, 0.4, 0.1)
 			end
 
 			if C.db.profile.colors.icon_border then
-				toast.IconBorder:SetVertexColor(0.9, 0.4, 0.1)
+				toast:SetIconBorderColor(0.9, 0.4, 0.1)
 			end
 
-			toast.Title:SetText(L["YOU_RECEIVED"])
-			toast.Text:SetText(info.name)
-			toast.Icon:SetTexture(info.iconFileID)
-			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedText(quantity, formatter)
+			toast:SetTitle(L["YOU_RECEIVED"])
+			toast:SetText(info.name)
+			toast:SetIconTexture(info.iconFileID)
+			toast:SetAnimatedBottomIconText(quantity, formatter)
 
 			toast._data.count = quantity
 			toast._data.event = event
@@ -98,15 +97,11 @@ local function FragmentToast_SetUp(event, link, quantity)
 		end
 	else
 		toast._data.count = toast._data.count + quantity
-		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
+		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
 
 		if not isQueued then
-			toast.IconText2:SetText("+" .. quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:SetMiddleIconText("+" .. quantity)
+			toast:FadeOut()
 		end
 	end
 end

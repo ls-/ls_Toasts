@@ -145,11 +145,11 @@ local function Toast_SetUp(event, link, quantity)
 			end
 
 			if C.db.profile.colors.border then
-				toast.Border:SetVertexColor(color.r, color.g, color.b)
+				toast:SetBorderColor(color.r, color.g, color.b)
 			end
 
 			if C.db.profile.colors.icon_border then
-				toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+				toast:SetIconBorderColor(color.r, color.g, color.b)
 			end
 		end
 
@@ -167,13 +167,13 @@ local function Toast_SetUp(event, link, quantity)
 
 			toast:SetBackground("legendary")
 
-			if not toast.Dragon.isHidden then
-				toast.Dragon:Show()
+			if toast:CanShowDragon() then
+				toast:SetDragonShown(true)
 			end
 		end
 
-		if not toast.IconHL.isHidden then
-			toast.IconHL:SetShown(isQuestItem)
+		if not toast:CanShowIconHighlight() then
+			toast:SetIconHighlightShown(isQuestItem)
 		end
 
 		local reagentQuality = C_TradeSkillUI.GetItemReagentQualityInfo(originalLink)
@@ -184,16 +184,14 @@ local function Toast_SetUp(event, link, quantity)
 		if reagentQuality and reagentQuality.iconInventory then
 			reagentQuality = CreateAtlasMarkupWithAtlasSize(reagentQuality.iconInventory)
 			if reagentQuality then
-				toast.IconText3:SetText(reagentQuality)
-				toast.IconText3BG:Show()
+				toast:SetTopIconText(reagentQuality)
 			end
 		end
 
-		toast.Title:SetText(title)
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(icon)
-		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedText(quantity, formatter)
+		toast:SetTitle(title)
+		toast:SetText(name)
+		toast:SetIconTexture(icon)
+		toast:SetAnimatedBottomIconText(quantity, formatter)
 
 		toast._data.count = quantity
 		toast._data.event = event
@@ -211,15 +209,11 @@ local function Toast_SetUp(event, link, quantity)
 		toast:Spawn(addon:GetAnchorIDForType("loot_common"), C.db.profile.types.loot_common.dnd)
 	else
 		toast._data.count = toast._data.count + quantity
-		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
+		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
 
 		if not isQueued then
-			toast.IconText2:SetText("+" .. quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:SetMiddleIconText("+" .. quantity)
+			toast:FadeOut()
 		end
 	end
 end

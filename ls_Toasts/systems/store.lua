@@ -83,19 +83,18 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 		end
 
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
+			toast:SetBorderColor(color.r, color.g, color.b)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+			toast:SetIconBorderColor(color.r, color.g, color.b)
 		end
 	end
 
 	toast:SetBackground("store")
-	toast.Title:SetText(event == "ENTITLEMENT_DELIVERED" and L["BLIZZARD_STORE_PURCHASE_DELIVERED"] or L["YOU_RECEIVED"])
-	toast.Text:SetText(name)
-	toast.Icon:SetTexture(textureID)
-	toast.IconBorder:Show()
+	toast:SetTitle(event == "ENTITLEMENT_DELIVERED" and L["BLIZZARD_STORE_PURCHASE_DELIVERED"] or L["YOU_RECEIVED"])
+	toast:SetText(name)
+	toast:SetIconTexture(textureID)
 
 	toast._data.entitlement_id = payloadID
 	toast._data.entitlement_type = entitlementType
@@ -166,10 +165,9 @@ local function GuildToast_SetUp(event, guildName)
 	local toast = E:GetToast()
 
 	toast:SetBackground("store")
-	toast.Title:SetText(L["GUILD_RENAMED"])
-	toast.Text:SetText(guildName)
-	toast.Icon:SetAtlas("tokens-guildChangeName-regular")
-	toast.IconBorder:Show()
+	toast:SetTitle(L["GUILD_RENAMED"])
+	toast:SetText(guildName)
+	toast:SetIconAtlas("tokens-guildChangeName-regular")
 
 	toast._data.event = event
 	toast._data.sound_file = C.db.profile.types.store.sfx and 39517 -- SOUNDKIT.UI_IG_STORE_PURCHASE_DELIVERED_TOAST_01

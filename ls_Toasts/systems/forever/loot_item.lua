@@ -145,16 +145,18 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 		local title = L["YOU_RECEIVED"]
 		local soundFile = 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
 
-		if C.db.profile.colors.name then
-			name = color.hex .. name .. "|r"
-		end
+		if quality >= C.db.profile.colors.threshold then
+			if C.db.profile.colors.name then
+				name = color.hex .. name .. "|r"
+			end
 
-		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
-		end
+			if C.db.profile.colors.border then
+				toast:SetBorderColor(color.r, color.g, color.b)
+			end
 
-		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+			if C.db.profile.colors.icon_border then
+				toast:SetIconBorderColor(color.r, color.g, color.b)
+			end
 		end
 
 		if C.db.profile.types.loot_item.ilvl then
@@ -171,8 +173,8 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 
 			toast:SetBackground("legendary")
 
-			if not toast.Dragon.isHidden then
-				toast.Dragon:Show()
+			if toast:CanShowDragon() then
+				toast:SetDragonShown(true)
 			end
 		end
 
@@ -181,20 +183,18 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 
 			rollType = rollTypes[rollType]
 			if rollType then
-				toast.IconText3:SetFormattedText(ROLL_TEMPLATE, roll, rollType)
-				toast.IconText3BG:Show()
+				toast:SetFormattedTopIconText(ROLL_TEMPLATE, roll, rollType)
 			end
 		end
 
-		if not toast.IconHL.isHidden then
-			toast.IconHL:SetShown(isQuestItem)
+		if not toast:CanShowIconHighlight() then
+			toast:SetIconHighlightShown(isQuestItem)
 		end
 
-		toast.Title:SetText(title)
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(icon)
-		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedText(quantity, formatter)
+		toast:SetTitle(title)
+		toast:SetText(name)
+		toast:SetIconTexture(icon)
+		toast:SetAnimatedBottomIconText(quantity, formatter)
 
 		toast._data.count = quantity
 		toast._data.event = event
@@ -212,15 +212,11 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 		toast:Spawn(addon:GetAnchorIDForType("loot_item"), C.db.profile.types.loot_item.dnd)
 	else
 		toast._data.count = toast._data.count + quantity
-		toast.IconText1:SetAnimatedText(toast._data.count, formatter)
+		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
 
 		if not isQueued then
-			toast.IconText2:SetText("+" .. quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:SetMiddleIconText("+" .. quantity)
+			toast:FadeOut()
 		end
 	end
 end

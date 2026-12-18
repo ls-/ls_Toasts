@@ -39,8 +39,8 @@ do
 			local fontPath = LibStub("LibSharedMedia-3.0"):Fetch("font", C.db.profile.font.name)
 			local fontSize = C.db.profile.font.size
 
-			-- .BG
-			local bg = self.BG
+			-- .Background
+			local bg = self.Background
 			if type(skin.bg.default.texture) == "table" then
 				bg:SetColorTexture(unpack(skin.bg.default.texture))
 				bg:SetHorizTile(false)
@@ -87,8 +87,8 @@ do
 			text:SetWordWrap(true)
 			text:SetShadowOffset(skin.text.shadow and 1 or 0, skin.text.shadow and -1 or 0)
 
-			-- .TextBG
-			local textBG = self.TextBG
+			-- .TextBackground
+			local textBG = self.TextBackground
 			textBG:SetShown(not skin.text_bg.hidden)
 			textBG.isHidden = skin.text_bg.hidden
 
@@ -105,7 +105,6 @@ do
 			self.Title:SetText("You Broke!")
 			self.Text:SetText("Something, Probably /jk")
 			self.Icon:SetTexture(icons[m_random(1, 4)])
-			self.IconBorder:Show()
 		end
 
 		function constructDummyToast(anchor, anchorID)
@@ -119,7 +118,7 @@ do
 
 			local bg = toast:CreateTexture(nil, "BACKGROUND", nil, -8)
 			bg:SetAllPoints()
-			toast.BG = bg
+			toast.Background = bg
 
 			local border = addon.Border:Create(toast, "BACKGROUND", 1)
 			toast.Border = border
@@ -143,7 +142,7 @@ do
 			textBG:SetTexture("Interface\\AddOns\\ls_Toasts\\assets\\text-bg")
 			textBG:SetTexCoord(1 / 256, 173 / 256, 1 / 64, 45 / 64)
 			textBG:SetVertexColor(0, 0, 0)
-			toast.TextBG = textBG
+			toast.TextBackground = textBG
 
 			local iconParent = CreateFrame("Frame", nil, toast)
 			iconParent:SetFlattensRenderLayers(true)

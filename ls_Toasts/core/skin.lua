@@ -62,7 +62,7 @@ function P:SetSkin(toast, id)
 	border:SetSize(skin.border.size)
 	border:SetOffset(skin.border.offset)
 
-	-- .BG
+	-- .Background
 	toast:SetBackground("default")
 
 	-- .Title
@@ -83,8 +83,8 @@ function P:SetSkin(toast, id)
 	text:SetWordWrap(true)
 	text:SetShadowOffset(skin.text.shadow and 1 or 0, skin.text.shadow and -1 or 0)
 
-	-- .TextBG
-	local textBG = toast.TextBG
+	-- .TextBackground
+	local textBG = toast.TextBackground
 	textBG:SetShown(not skin.text_bg.hidden)
 	textBG.isHidden = skin.text_bg.hidden
 
@@ -112,8 +112,8 @@ function P:SetSkin(toast, id)
 	iconBorder:SetSize(skin.icon_border.size)
 	iconBorder:SetOffset(skin.icon_border.offset)
 
-	-- .IconHL
-	local iconHL = toast.IconHL
+	-- .IconHighlight
+	local iconHL = toast.IconHighlight
 	if not skin.icon_highlight.hidden then
 		if type(skin.icon_highlight.texture) == "table" then
 			iconHL:SetColorTexture(unpack(skin.icon_highlight.texture))
@@ -185,7 +185,6 @@ function P:SetSkin(toast, id)
 	toast.AnimInFull.Anim5:SetOffset(224 - skin.shine.size[1], 0)
 
 	P.CallbackHandler:Fire("SkinSet", toast)
-	P.CallbackHandler:Fire("SetSkin", toast) -- Deprecated
 end
 
 function P:ResetSkin(toast)
@@ -194,7 +193,7 @@ function P:ResetSkin(toast)
 	-- .Border
 	toast.Border:SetVertexColor(unpack(skin.border.color))
 
-	-- .BG
+	-- .Background
 	toast:SetBackground("default")
 
 	-- .Title
@@ -225,5 +224,4 @@ function P:ResetSkin(toast)
 	toast.Shine:SetVertexColor(unpack(skin.shine.color))
 
 	P.CallbackHandler:Fire("SkinReset", toast)
-	P.CallbackHandler:Fire("ResetSkin", toast) -- Deprecated
 end

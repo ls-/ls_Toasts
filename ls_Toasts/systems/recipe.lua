@@ -40,15 +40,13 @@ local function RecipeToast_SetUp(event, recipeID, recipeLevel)
 			local toast = E:GetToast()
 
 			if recipeLevel then
-				toast.IconText1:SetText(rankTextures[recipeLevel])
-				toast.IconText1BG:Show()
+				toast:SetBottomIconText(rankTextures[recipeLevel])
 			end
 
 			toast:SetBackground("recipe")
-			toast.Title:SetText(recipeLevel and recipeLevel > 1 and L["RECIPE_UPGRADED"] or L["RECIPE_LEARNED"])
-			toast.Text:SetText(spellInfo.name)
-			toast.Icon:SetTexture(C_TradeSkillUI.GetTradeSkillTexture(skillLineID))
-			toast.IconBorder:Show()
+			toast:SetTitle(recipeLevel and recipeLevel > 1 and L["RECIPE_UPGRADED"] or L["RECIPE_LEARNED"])
+			toast:SetText(spellInfo.name)
+			toast:SetIconTexture(C_TradeSkillUI.GetTradeSkillTexture(skillLineID))
 
 			toast._data.event = event
 			toast._data.recipe_id = recipeID
@@ -92,10 +90,9 @@ local function SkillLineToast_SetUp(event, skillLineID, tradeSkillID)
 		local toast = E:GetToast()
 
 		toast:SetBackground("recipe")
-		toast.Title:SetText(L["FEATURE_UNLOCKED"])
-		toast.Text:SetFormattedText(L["PROFESSION_SPECIALIZATION"], C_TradeSkillUI.GetTradeSkillDisplayName(skillLineID))
-		toast.Icon:SetTexture(C_TradeSkillUI.GetTradeSkillTexture(skillLineID))
-		toast.IconBorder:Show()
+		toast:SetTitle(L["FEATURE_UNLOCKED"])
+		toast:SetFormattedText(L["PROFESSION_SPECIALIZATION"], C_TradeSkillUI.GetTradeSkillDisplayName(skillLineID))
+		toast:SetIconTexture(C_TradeSkillUI.GetTradeSkillTexture(skillLineID))
 
 		toast._data.event = event
 		toast._data.skillline_id = skillLineID
