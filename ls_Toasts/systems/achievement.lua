@@ -53,7 +53,7 @@ local function Toast_SetUp(event, achievementID, alreadyEarned, criteriaDescript
 		else
 			if C.db.profile.colors.border then
 				toast:SetBorderColor(1, 0.675, 0.125) -- ACHIEVEMENT_GOLD_BORDER_COLOR
-				toast:SetLeavesVertexColor(1, 0.675, 0.125)
+				toast:SetLeavesColor(1, 0.675, 0.125)
 			end
 
 			if C.db.profile.colors.icon_border then

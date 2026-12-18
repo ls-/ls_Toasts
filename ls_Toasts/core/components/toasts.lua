@@ -303,19 +303,15 @@ do
 	end
 
 	function toast_proto:SetLeavesShown(...)
-		for i = 1, #self.Leaves do
-			self.Leaves[i]:SetShown(...)
-		end
+		self.Leaves:SetShown(...)
 	end
 
 	function toast_proto:CanShowLeaves()
 		return not self.Leaves.isHidden
 	end
 
-	function toast_proto:SetLeavesVertexColor(...)
-		for i = 1, #self.Leaves do
-			self.Leaves[i]:SetVertexColor(...)
-		end
+	function toast_proto:SetLeavesColor(...)
+		self.Leaves:SetVertexColor(...)
 	end
 
 	function toast_proto:SetDragonShown(...)
@@ -404,33 +400,7 @@ local function constructToast()
 	textBG:SetVertexColor(0, 0, 0)
 	toast.TextBackground = textBG
 
-	-- ! move to a separate file
-	-- .Leaves
-	do
-		local leaves = {}
-		toast.Leaves = leaves
-
-		local leafTL = toast:CreateTexture(nil, "BACKGROUND", nil, 2)
-		leafTL:SetTexture("Interface\\AddOns\\ls_Toasts\\assets\\toast-overlay-leaves")
-		leafTL:SetTexCoord(1 / 512, 213 / 512, 1 / 128, 81 / 128)
-		leafTL:SetSize(212 / 2, 80 / 2)
-		leafTL:Hide()
-		t_insert(leaves, leafTL)
-
-		local leafTR = toast:CreateTexture(nil, "BACKGROUND", nil, 2)
-		leafTR:SetTexture("Interface\\AddOns\\ls_Toasts\\assets\\toast-overlay-leaves")
-		leafTR:SetTexCoord(213 / 512, 301 / 512, 1 / 128, 61 / 128)
-		leafTR:SetSize(88 / 2, 60 / 2)
-		leafTR:Hide()
-		t_insert(leaves, leafTR)
-
-		local leafBR = toast:CreateTexture(nil, "BACKGROUND", nil, 2)
-		leafBR:SetTexture("Interface\\AddOns\\ls_Toasts\\assets\\toast-overlay-leaves")
-		leafBR:SetTexCoord(301 / 512, 365 / 512, 1 / 128, 37 / 128)
-		leafBR:SetSize(64 / 2, 36 / 2)
-		leafBR:Hide()
-		t_insert(leaves, leafBR)
-	end
+	toast.Leaves = addon.Leaves:Create(toast)
 
 	local iconParent = CreateFrame("Frame", nil, toast)
 	iconParent:SetFlattensRenderLayers(true)

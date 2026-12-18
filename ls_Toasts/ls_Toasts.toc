@@ -29,6 +29,7 @@ core\components\anchor.lua
 core\components\animatedtext.lua
 core\components\arrows.lua
 core\components\border.lua
+core\components\leaves.lua
 core\components\slots.lua
 core\components\toasts.lua
 core\components\tooltip.lua

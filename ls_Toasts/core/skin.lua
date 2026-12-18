@@ -89,7 +89,7 @@ function P:SetSkin(toast, id)
 	textBG.isHidden = skin.text_bg.hidden
 
 	-- .Leaves
-	toast:SetLeavesVertexColor(unpack(skin.leaves.color))
+	toast:SetLeavesColor(unpack(skin.leaves.color))
 
 	local leavesPoints = skin.leaves.points
 	for i = 1, #toast.Leaves do
@@ -203,7 +203,7 @@ function P:ResetSkin(toast)
 	toast.Text:SetVertexColor(unpack(skin.text.color))
 
 	-- .Leaves
-	toast:SetLeavesVertexColor(unpack(skin.leaves.color))
+	toast:SetLeavesColor(unpack(skin.leaves.color))
 
 	-- .Icon
 	toast.Icon:SetTexCoord(unpack(skin.icon.tex_coords))
