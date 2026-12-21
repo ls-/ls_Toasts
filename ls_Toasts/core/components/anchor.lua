@@ -223,7 +223,7 @@ do
 					if C.db.profile.layouts[layoutName].anchors[index].scale ~= value then
 						C.db.profile.layouts[layoutName].anchors[index].scale = m_floor((value + 0.005) * 100) / 100
 
-						P:UpdateScale(index)
+						-- P:UpdateScale(index)
 					end
 				end,
 				minValue = 0.5,
@@ -243,7 +243,7 @@ do
 					if C.db.profile.layouts[layoutName].anchors[index].fadeout_delay ~= value then
 						C.db.profile.layouts[layoutName].anchors[index].fadeout_delay = m_floor((value + 0.05) * 10) / 10
 
-						P:UpdateFadeOutDelay(index)
+						-- P:UpdateFadeOutDelay(index)
 					end
 				end,
 				minValue = 0.8,

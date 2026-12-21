@@ -152,29 +152,29 @@ E:RegisterEvent("ADDON_LOADED", function(arg1)
 			elseif msg == "test" then
 				P:TestAllSystems()
 			elseif msg == "flush" then
-				P:FlushQueue()
+				-- P:FlushQueue()
 			elseif msg == "dump" then
 				print("|cffdc4436Queued Toasts|r:")
-				for anchorID, queued in next, P:GetQueuedToasts() do
-					print("  |cff2eac34Anchor Frame|r:", anchorID)
-					for _, toast in next, queued do
-						print("    |cff267dce" .. toast:GetDebugName() .. "|r:")
-						for k, v in next, toast._data do
-							print("      |cfff6c442" .. k .. "|r:", v)
-						end
-					end
-				end
+				-- for anchorID, queued in next, P:GetQueuedToasts() do
+				-- 	print("  |cff2eac34Anchor Frame|r:", anchorID)
+				-- 	for _, toast in next, queued do
+				-- 		print("    |cff267dce" .. toast:GetDebugName() .. "|r:")
+				-- 		for k, v in next, toast.data do
+				-- 			print("      |cfff6c442" .. k .. "|r:", v)
+				-- 		end
+				-- 	end
+				-- end
 
 				print("|cffdc4436Active Toasts|r:")
-				for anchorID, active in next, P:GetActiveToasts() do
-					print("  |cff2eac34Anchor Frame|r:", anchorID)
-					for _, toast in next, active do
-						print("    |cff267dce" .. toast:GetDebugName() .. "|r:")
-						for k, v in next, toast._data do
-							print("      |cfff6c442" .. k .. "|r:", v)
-						end
-					end
-				end
+				-- for anchorID, active in next, P:GetActiveToasts() do
+				-- 	print("  |cff2eac34Anchor Frame|r:", anchorID)
+				-- 	for _, toast in next, active do
+				-- 		print("    |cff267dce" .. toast:GetDebugName() .. "|r:")
+				-- 		for k, v in next, toast.data do
+				-- 			print("      |cfff6c442" .. k .. "|r:", v)
+				-- 		end
+				-- 	end
+				-- end
 			elseif msg == "ie" then
 				addon:OpenImportExport()
 			elseif msg == "reparentanchors" then

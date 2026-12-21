@@ -18,15 +18,15 @@ local toasts = {}
 local toast_proto = {}
 do
 	function toast_proto:OnShow()
-		if self._data.init_show then
-			if self._data.sound_file then
-				PlaySound(self._data.sound_file)
+		if self.data.init_show then
+			if self.data.sound_file then
+				PlaySound(self.data.sound_file)
 			end
 
-			self:FadeIn(self._data.vfx)
+			self:FadeIn(self.data.vfx)
 			self:FadeOut()
 
-			self._data.init_show = false
+			self.data.init_show = false
 		end
 	end
 
@@ -345,11 +345,10 @@ end
 
 local function toastAnimIn_OnFinished(self)
 	local toast = self:GetParent()
-
-	if toast._data.show_arrows then
+	if toast.data.show_arrows then
 		toast:ShowArrows()
 
-		toast._data.show_arrows = false
+		toast.data.show_arrows = false
 	end
 end
 
@@ -586,7 +585,7 @@ local function constructToast()
 
 	toast.Slots = addon.Slots:Create(toast)
 
-	toast._data = {
+	toast.data = {
 		init_show = true,
 	}
 
@@ -640,6 +639,7 @@ function addon.Toasts:GetAll()
 end
 
 -- ! rework all of these
+--[[
 function P:UpdateScale(anchorID)
 	local scale = addon:GetAnchorConfigByID(anchorID).scale
 
@@ -710,3 +710,4 @@ function P:UpdateSkin()
 		self:SetSkin(toast, id)
 	end
 end
+]]

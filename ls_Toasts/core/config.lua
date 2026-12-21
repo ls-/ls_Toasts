@@ -322,7 +322,7 @@ function addon:CreateAceConfig()
 							value = STRATAS[value]
 							C.db.profile.strata = value
 
-							P:UpdateStrata()
+							-- P:UpdateStrata()
 						end,
 					},
 					skin = {
@@ -336,7 +336,7 @@ function addon:CreateAceConfig()
 						set = function(_, value)
 							C.db.profile.skin = value
 
-							P:UpdateSkin()
+							-- P:UpdateSkin()
 						end,
 					},
 					spacer1 = {
@@ -398,7 +398,7 @@ function addon:CreateAceConfig()
 							if C.db.profile.font[info[#info]] ~= value then
 								C.db.profile.font[info[#info]] = value
 
-								P:UpdateFont()
+								-- P:UpdateFont()
 							end
 						end,
 						args = {
