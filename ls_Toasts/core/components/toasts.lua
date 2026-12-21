@@ -172,7 +172,7 @@ do
 	end
 
 	function toast_proto:SetBorderColor(...)
-		self.Border:SetVertexColor(...) -- ACHIEVEMENT_GOLD_BORDER_COLOR
+		self.Border:SetVertexColor(...)
 	end
 
 	function toast_proto:SetTitle(...)
