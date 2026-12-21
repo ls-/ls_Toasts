@@ -6,13 +6,11 @@ addon.Toasts = {}
 local _G = getfenv(0)
 local next = _G.next
 local t_insert = _G.table.insert
-local t_remove = _G.table.remove
 local t_wipe = _G.table.wipe
 local type = _G.type
 local unpack = _G.unpack
 
 -- Mine
-local toasts = {}
 local toast_proto = {}
 do
 	function toast_proto:OnShow()
@@ -555,8 +553,6 @@ local function constructToast(anchor)
 
 	toast.GetAnchor = anchorFuncCache[anchor]
 
-	t_insert(toasts, toast)
-
 	P.CallbackHandler:Fire("ToastCreated", toast)
 
 	return toast
@@ -647,10 +643,6 @@ function addon.Toasts:Get(toastType, toastEvent, dataType, dataValue)
 	end
 
 	return toast, isNew, isQueued
-end
-
-function addon.Toasts:GetAll()
-	return toasts
 end
 
 -- ! rework all of these
