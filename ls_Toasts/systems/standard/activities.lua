@@ -6,13 +6,13 @@ local _G = getfenv(0)
 
 -- Mine
 local function Toast_OnClick(self)
-	if self._data.activity_id and not InCombatLockdown() then
+	if self.data.activity_id and not InCombatLockdown() then
 		if not EncounterJournal then
 			EncounterJournal_LoadUI()
 		end
 
 		if EncounterJournal then
-			MonthlyActivitiesFrame_OpenFrameToActivity(self._data.activity_id)
+			MonthlyActivitiesFrame_OpenFrameToActivity(self.data.activity_id)
 		end
 	end
 end
@@ -27,10 +27,10 @@ local function Toast_SetUp(event, perksActivityID)
 		toast:SetIconAtlas("activities-toast-icon")
 		toast:SetBottomIconText(info.thresholdContributionAmount)
 
-		toast._data.event = event
-		toast._data.activity_id = perksActivityID
-		toast._data.sound_file = C.db.profile.types.activities.sfx and 219929 -- SOUNDKIT.TRADING_POST_UI_COMPLETED_ACTIVITY_TOAST
-		toast._data.vfx = C.db.profile.types.activities.vfx
+		toast.data.event = event
+		toast.data.activity_id = perksActivityID
+		toast.data.sound_file = C.db.profile.types.activities.sfx and 219929 -- SOUNDKIT.TRADING_POST_UI_COMPLETED_ACTIVITY_TOAST
+		toast.data.vfx = C.db.profile.types.activities.vfx
 
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("activities"), C.db.profile.types.activities.dnd)

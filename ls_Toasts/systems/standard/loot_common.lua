@@ -67,10 +67,10 @@ local function delayedUpdatePatterns()
 end
 
 local function Toast_OnClick(self)
-	if self._data.tooltip_link and IsModifiedClick("DRESSUP") then
-		DressUpLink(self._data.tooltip_link)
-	elseif self._data.item_id then
-		local slot = SearchBagsForItem(self._data.item_id)
+	if self.data.tooltip_link and IsModifiedClick("DRESSUP") then
+		DressUpLink(self.data.tooltip_link)
+	elseif self.data.item_id then
+		local slot = SearchBagsForItem(self.data.item_id)
 		if slot >= 0 then
 			OpenBag(slot)
 		end
@@ -78,11 +78,11 @@ local function Toast_OnClick(self)
 end
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		if self._data.tooltip_link:find("item") then
-			addon.Tooltip:ShowHyperlink(self._data.tooltip_link)
-		elseif self._data.tooltip_link:find("battlepet") then
-			addon.Tooltip:ShowPet(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		if self.data.tooltip_link:find("item") then
+			addon.Tooltip:ShowHyperlink(self.data.tooltip_link)
+		elseif self.data.tooltip_link:find("battlepet") then
+			addon.Tooltip:ShowPet(self.data.tooltip_link)
 		end
 	end
 end
@@ -98,7 +98,7 @@ local function Toast_SetUp(event, link, quantity)
 	-- Check if there's a toast for this item from another event
 	toast, isQueued = addon.Toasts:Find(nil, "item_id", itemID)
 	if toast then
-		if toast._data.event ~= event then
+		if toast.data.event ~= event then
 			return
 		end
 	else
@@ -193,13 +193,13 @@ local function Toast_SetUp(event, link, quantity)
 		toast:SetIconTexture(icon)
 		toast:SetAnimatedBottomIconText(quantity, formatter)
 
-		toast._data.count = quantity
-		toast._data.event = event
-		toast._data.item_id = itemID
-		toast._data.link = sanitizedLink
-		toast._data.sound_file = C.db.profile.types.loot_common.sfx and soundFile
-		toast._data.vfx = C.db.profile.types.loot_common.vfx
-		toast._data.tooltip_link = originalLink
+		toast.data.count = quantity
+		toast.data.event = event
+		toast.data.item_id = itemID
+		toast.data.link = sanitizedLink
+		toast.data.sound_file = C.db.profile.types.loot_common.sfx and soundFile
+		toast.data.vfx = C.db.profile.types.loot_common.vfx
+		toast.data.tooltip_link = originalLink
 
 		if C.db.profile.types.loot_common.tooltip then
 			toast:HookScript("OnEnter", Toast_OnEnter)
@@ -208,8 +208,8 @@ local function Toast_SetUp(event, link, quantity)
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("loot_common"), C.db.profile.types.loot_common.dnd)
 	else
-		toast._data.count = toast._data.count + quantity
-		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
+		toast.data.count = toast.data.count + quantity
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
 		if not isQueued then
 			toast:SetMiddleIconText("+" .. quantity)

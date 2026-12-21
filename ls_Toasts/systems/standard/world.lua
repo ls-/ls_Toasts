@@ -75,10 +75,10 @@ local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward
 		toast:SetTitle(L["WORLD_QUEST_COMPLETED"])
 		toast:SetText(name)
 
-		toast._data.event = event
-		toast._data.quest_id = questID
-		toast._data.sound_file = C.db.profile.types.world.sfx and 73277 -- SOUNDKIT.UI_WORLDQUEST_COMPLETE
-		toast._data.vfx = C.db.profile.types.world.vfx
+		toast.data.event = event
+		toast.data.quest_id = questID
+		toast.data.sound_file = C.db.profile.types.world.sfx and 73277 -- SOUNDKIT.UI_WORLDQUEST_COMPLETE
+		toast.data.vfx = C.db.profile.types.world.vfx
 
 		toast:Spawn(addon:GetAnchorIDForType("world"), C.db.profile.types.world.dnd)
 	else

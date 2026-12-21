@@ -89,9 +89,9 @@ do
 	function toast_proto:Spawn(anchorID, isDND)
 		order = order + 1
 
-		self._data.anchor = anchorID
-		self._data.dnd = isDND
-		self._data.order = order
+		self.data.anchor = anchorID
+		self.data.dnd = isDND
+		self.data.order = order
 
 		local config = addon:GetAnchorConfigByID(anchorID)
 
@@ -130,14 +130,14 @@ do
 		P:ResetSkin(self)
 
 		-- a toast that's recycled before spawning
-		if self._data.anchor then
-			P:Dequeue(self, self._data.anchor)
+		if self.data.anchor then
+			P:Dequeue(self, self.data.anchor)
 		end
 
-		t_wipe(self._data)
+		t_wipe(self.data)
 		t_insert(freeToasts, self)
 
-		self._data.init_show = true
+		self.data.init_show = true
 
 		P.CallbackHandler:Fire("ToastReleased", self)
 	end
@@ -602,7 +602,7 @@ function addon.Toasts:Find(toastEvent, dataType, dataValue)
 	if dataType and dataValue then
 		for _, queuedToasts in next, P:GetQueuedToasts() do
 			for _, t in next, queuedToasts do
-				if (not toastEvent or toastEvent == t._data.event) and (t._data[dataType] == dataValue) then
+				if (not toastEvent or toastEvent == t.data.event) and (t.data[dataType] == dataValue) then
 					return t, true
 				end
 			end
@@ -610,7 +610,7 @@ function addon.Toasts:Find(toastEvent, dataType, dataValue)
 
 		for _, activeToasts in next, P:GetActiveToasts() do
 			for _, t in next, activeToasts do
-				if (not toastEvent or toastEvent == t._data.event) and (t._data[dataType] == dataValue) then
+				if (not toastEvent or toastEvent == t.data.event) and (t.data[dataType] == dataValue) then
 					return t
 				end
 			end

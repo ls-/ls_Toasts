@@ -6,12 +6,12 @@ local _G = getfenv(0)
 
 -- Mine
 local function Toast_OnClick(self)
-	if self._data.collection_id then
+	if self.data.collection_id then
 		if IsModifiedClick("DRESSUP") then
-			if self._data.is_mount then
-				DressUpMount(self._data.collection_id)
-			elseif self._data.is_pet then
-				local speciesID, _, _, _, _, displayID, _, _, _, _, creatureID = C_PetJournal.GetPetInfoByPetID(self._data.collection_id)
+			if self.data.is_mount then
+				DressUpMount(self.data.collection_id)
+			elseif self.data.is_pet then
+				local speciesID, _, _, _, _, displayID, _, _, _, _, creatureID = C_PetJournal.GetPetInfoByPetID(self.data.collection_id)
 				DressUpBattlePet(creatureID, displayID, speciesID)
 			end
 		elseif C.db.profile.types.collection.left_click and not InCombatLockdown() then
@@ -20,20 +20,20 @@ local function Toast_OnClick(self)
 			end
 
 			if CollectionsJournal then
-				if self._data.is_mount then
+				if self.data.is_mount then
 					SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS)
-					MountJournal_SelectByMountID(self._data.collection_id)
-				elseif self._data.is_pet then
+					MountJournal_SelectByMountID(self.data.collection_id)
+				elseif self.data.is_pet then
 					SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_PETS)
-					PetJournal_SelectPet(PetJournal, self._data.collection_id)
-				elseif self._data.is_toy then
+					PetJournal_SelectPet(PetJournal, self.data.collection_id)
+				elseif self.data.is_toy then
 					SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_TOYS)
 
-					local page = ToyBox_FindPageForToyID(self._data.collection_id)
+					local page = ToyBox_FindPageForToyID(self.data.collection_id)
 					if page then
 						ToyBox.PagingFrame:SetCurrentPage(page)
 					end
-				elseif self._data.is_campsite then
+				elseif self.data.is_campsite then
 					SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_WARBAND_SCENES)
 
 					WarbandSceneJournal.IconsFrame.Icons:GoToElementByPredicate(function(elementData)
@@ -99,21 +99,21 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 		toast:SetIconTexture(icon)
 		toast:SetAnimatedBottomIconText(1, formatter)
 
-		toast._data.collection_id = ID
-		toast._data.count = 1
-		toast._data.event = event
-		toast._data.is_mount = isMount
-		toast._data.is_pet = isPet
-		toast._data.is_toy = isToy
-		toast._data.is_campsite = isCampsite
-		toast._data.sound_file = C.db.profile.types.collection.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-		toast._data.vfx = C.db.profile.types.collection.vfx
+		toast.data.collection_id = ID
+		toast.data.count = 1
+		toast.data.event = event
+		toast.data.is_mount = isMount
+		toast.data.is_pet = isPet
+		toast.data.is_toy = isToy
+		toast.data.is_campsite = isCampsite
+		toast.data.sound_file = C.db.profile.types.collection.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
+		toast.data.vfx = C.db.profile.types.collection.vfx
 
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("collection"), C.db.profile.types.collection.dnd)
 	else
-		toast._data.count = toast._data.count + 1
-		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
+		toast.data.count = toast.data.count + 1
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
 		if not isQueued then
 			toast:SetMiddleIconText("+1")

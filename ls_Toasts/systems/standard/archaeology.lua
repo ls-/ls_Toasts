@@ -24,9 +24,9 @@ local function DigsiteToast_SetUp(event, researchFieldID)
 	toast:SetIconTexture(raceTexture, 0 / 128, 74 / 128, 0 / 128, 88 / 128)
 	toast:SetIconBorderShown(false)
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.archaeology.sfx and 38326 -- SOUNDKIT.UI_DIG_SITE_COMPLETION_TOAST
-	toast._data.vfx = C.db.profile.types.archaeology.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.archaeology.sfx and 38326 -- SOUNDKIT.UI_DIG_SITE_COMPLETION_TOAST
+	toast.data.vfx = C.db.profile.types.archaeology.vfx
 
 	toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
 end
@@ -84,20 +84,20 @@ local function FragmentToast_SetUp(event, link, quantity)
 			toast:SetIconTexture(info.iconFileID)
 			toast:SetAnimatedBottomIconText(quantity, formatter)
 
-			toast._data.count = quantity
-			toast._data.event = event
-			toast._data.link = link
-			toast._data.sound_file = C.db.profile.types.archaeology.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-			toast._data.vfx = C.db.profile.types.archaeology.vfx
-			toast._data.tooltip_link = link
+			toast.data.count = quantity
+			toast.data.event = event
+			toast.data.link = link
+			toast.data.sound_file = C.db.profile.types.archaeology.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
+			toast.data.vfx = C.db.profile.types.archaeology.vfx
+			toast.data.tooltip_link = link
 
 			toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
 		else
 			toast:Release()
 		end
 	else
-		toast._data.count = toast._data.count + quantity
-		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
+		toast.data.count = toast.data.count + quantity
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
 		if not isQueued then
 			toast:SetMiddleIconText("+" .. quantity)

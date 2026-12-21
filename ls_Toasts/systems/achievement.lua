@@ -6,12 +6,12 @@ local _G = getfenv(0)
 
 -- Mine
 local function Toast_OnClick(self)
-	if self._data.ach_id and not InCombatLockdown() then
+	if self.data.ach_id and not InCombatLockdown() then
 		if Narci and NarciAchievementOptions and NarciAchievementOptions.UseAsDefault then
 			if Narci_AchievementFrame then
-				Narci_AchievementFrame:LocateAchievement(self._data.ach_id)
+				Narci_AchievementFrame:LocateAchievement(self.data.ach_id)
 			else
-				Narci.LoadAchievementPanel(self._data.ach_id)
+				Narci.LoadAchievementPanel(self.data.ach_id)
 			end
 		else
 			if not AchievementFrame then
@@ -20,15 +20,15 @@ local function Toast_OnClick(self)
 
 			if AchievementFrame then
 				ShowUIPanel(AchievementFrame)
-				AchievementFrame_SelectAchievement(self._data.ach_id)
+				AchievementFrame_SelectAchievement(self.data.ach_id)
 			end
 		end
 	end
 end
 
 local function Toast_OnEnter(self)
-	if self._data.ach_id then
-		addon.Tooltip:ShowAchievement(self._data.ach_id)
+	if self.data.ach_id then
+		addon.Tooltip:ShowAchievement(self.data.ach_id)
 	end
 end
 
@@ -66,9 +66,9 @@ local function Toast_SetUp(event, achievementID, alreadyEarned, criteriaDescript
 
 	toast:SetIconTexture(icon)
 
-	toast._data.event = event
-	toast._data.ach_id = achievementID
-	toast._data.vfx = C.db.profile.types.achievement.vfx
+	toast.data.event = event
+	toast.data.ach_id = achievementID
+	toast.data.vfx = C.db.profile.types.achievement.vfx
 
 	if C.db.profile.types.achievement.tooltip then
 		toast:HookScript("OnEnter", Toast_OnEnter)

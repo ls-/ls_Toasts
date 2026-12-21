@@ -65,10 +65,10 @@ local function delayedUpdatePatterns()
 end
 
 local function Toast_OnClick(self)
-	if self._data.link and IsModifiedClick("DRESSUP") then
-		DressUpItemLink(self._data.link)
-	elseif self._data.item_id then
-		local slot = SearchBagsForItem(self._data.item_id)
+	if self.data.link and IsModifiedClick("DRESSUP") then
+		DressUpItemLink(self.data.link)
+	elseif self.data.item_id then
+		local slot = SearchBagsForItem(self.data.item_id)
 		if slot >= 0 then
 			OpenBag(slot)
 		end
@@ -76,8 +76,8 @@ local function Toast_OnClick(self)
 end
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		GameTooltip:SetHyperlink(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		GameTooltip:SetHyperlink(self.data.tooltip_link)
 		GameTooltip:Show()
 	end
 end
@@ -196,13 +196,13 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 		toast:SetIconTexture(icon)
 		toast:SetAnimatedBottomIconText(quantity, formatter)
 
-		toast._data.count = quantity
-		toast._data.event = event
-		toast._data.item_id = itemID
-		toast._data.link = sanitizedLink
-		toast._data.sound_file = C.db.profile.types.loot_item.sfx and soundFile
-		toast._data.vfx = C.db.profile.types.loot_item.vfx
-		toast._data.tooltip_link = originalLink
+		toast.data.count = quantity
+		toast.data.event = event
+		toast.data.item_id = itemID
+		toast.data.link = sanitizedLink
+		toast.data.sound_file = C.db.profile.types.loot_item.sfx and soundFile
+		toast.data.vfx = C.db.profile.types.loot_item.vfx
+		toast.data.tooltip_link = originalLink
 
 		if C.db.profile.types.loot_item.tooltip then
 			toast:HookScript("OnEnter", Toast_OnEnter)
@@ -211,8 +211,8 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("loot_item"), C.db.profile.types.loot_item.dnd)
 	else
-		toast._data.count = toast._data.count + quantity
-		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
+		toast.data.count = toast.data.count + quantity
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
 		if not isQueued then
 			toast:SetMiddleIconText("+" .. quantity)

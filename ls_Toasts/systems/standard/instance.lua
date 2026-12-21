@@ -53,9 +53,9 @@ local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpR
 	toast:SetText(name)
 	toast:SetIconTexture(textureFile or "Interface\\LFGFrame\\LFGIcon-Dungeon")
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.instance.sfx and soundFile
-	toast._data.vfx = C.db.profile.types.instance.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.instance.sfx and soundFile
+	toast.data.vfx = C.db.profile.types.instance.vfx
 
 	toast:Spawn(addon:GetAnchorIDForType("instance"), C.db.profile.types.instance.dnd)
 end

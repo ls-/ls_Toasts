@@ -8,11 +8,11 @@ local t_wipe = _G.table.wipe
 
 -- Mine
 local function Toast_OnClick(self)
-	if self._data.source_id then
+	if self.data.source_id then
 		if IsModifiedClick("DRESSUP") then
-			DressUpVisual(self._data.source_id)
+			DressUpVisual(self.data.source_id)
 		elseif C.db.profile.types.transmog.left_click and not InCombatLockdown() then
-			TransmogUtil.OpenCollectionToItem(self._data.source_id)
+			TransmogUtil.OpenCollectionToItem(self.data.source_id)
 		end
 	end
 end
@@ -47,12 +47,12 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 		toast:SetText(name)
 		toast:SetIconTexture(sourceInfo.icon)
 
-		toast._data.event = event
-		toast._data.link = link
-		toast._data.sound_file = C.db.profile.types.transmog.sfx and 187694 -- SOUNDKIT.UI_COSMETIC_ITEM_TOAST_SHOW
-		toast._data.vfx = C.db.profile.types.transmog.vfx
-		toast._data.source_id = sourceID
-		toast._data.visual_id = sourceInfo.itemAppearanceID
+		toast.data.event = event
+		toast.data.link = link
+		toast.data.sound_file = C.db.profile.types.transmog.sfx and 187694 -- SOUNDKIT.UI_COSMETIC_ITEM_TOAST_SHOW
+		toast.data.vfx = C.db.profile.types.transmog.vfx
+		toast.data.source_id = sourceID
+		toast.data.visual_id = sourceInfo.itemAppearanceID
 
 		toast:HookScript("OnClick", Toast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("transmog"), C.db.profile.types.transmog.dnd)

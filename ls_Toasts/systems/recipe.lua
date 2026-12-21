@@ -6,23 +6,23 @@ local _G = getfenv(0)
 
 -- Mine
 local function RecipeToast_OnClick(self)
-	if self._data.tradeskill_id then
+	if self.data.tradeskill_id then
 		if C.db.profile.types.recipe.left_click and not InCombatLockdown() then
 			if not ProfessionsFrame then
 				ProfessionsFrame_LoadUI()
 			end
 
 			if ProfessionsFrame then
-				ProfessionsFrame:SetOpenRecipeResponse(self._data.skillline_id, self._data.recipe_id)
-				C_TradeSkillUI.OpenTradeSkill(self._data.tradeskill_id)
+				ProfessionsFrame:SetOpenRecipeResponse(self.data.skillline_id, self.data.recipe_id)
+				C_TradeSkillUI.OpenTradeSkill(self.data.tradeskill_id)
 			end
 		end
 	end
 end
 
 local function RecipeToast_OnEnter(self)
-	if self._data.recipe_id then
-		addon.Tooltip:ShowRecipe(self._data.recipe_id)
+	if self.data.recipe_id then
+		addon.Tooltip:ShowRecipe(self.data.recipe_id)
 	end
 end
 
@@ -48,12 +48,12 @@ local function RecipeToast_SetUp(event, recipeID, recipeLevel)
 			toast:SetText(spellInfo.name)
 			toast:SetIconTexture(C_TradeSkillUI.GetTradeSkillTexture(skillLineID))
 
-			toast._data.event = event
-			toast._data.recipe_id = recipeID
-			toast._data.skillline_id = skillLineID
-			toast._data.sound_file = C.db.profile.types.recipe.sfx and 73919 -- SOUNDKIT.UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST
-			toast._data.vfx = C.db.profile.types.recipe.vfx
-			toast._data.tradeskill_id = tradeSkillID or skillLineID
+			toast.data.event = event
+			toast.data.recipe_id = recipeID
+			toast.data.skillline_id = skillLineID
+			toast.data.sound_file = C.db.profile.types.recipe.sfx and 73919 -- SOUNDKIT.UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST
+			toast.data.vfx = C.db.profile.types.recipe.vfx
+			toast.data.tradeskill_id = tradeSkillID or skillLineID
 
 			if C.db.profile.types.recipe.tooltip then
 				toast:HookScript("OnEnter", RecipeToast_OnEnter)
@@ -70,15 +70,15 @@ local function NEW_RECIPE_LEARNED(...) -- recipeID, recipeLevel
 end
 
 local function SkillLineToast_OnClick(self)
-	if self._data.tradeskill_id then
+	if self.data.tradeskill_id then
 		if C.db.profile.types.recipe.left_click and not InCombatLockdown() then
 			if not ProfessionsFrame then
 				ProfessionsFrame_LoadUI()
 			end
 
 			if ProfessionsFrame then
-				ProfessionsFrame:SetOpenRecipeResponse(self._data.skillline_id, nil, true)
-				C_TradeSkillUI.OpenTradeSkill(self._data.tradeskill_id)
+				ProfessionsFrame:SetOpenRecipeResponse(self.data.skillline_id, nil, true)
+				C_TradeSkillUI.OpenTradeSkill(self.data.tradeskill_id)
 			end
 		end
 	end
@@ -94,11 +94,11 @@ local function SkillLineToast_SetUp(event, skillLineID, tradeSkillID)
 		toast:SetFormattedText(L["PROFESSION_SPECIALIZATION"], C_TradeSkillUI.GetTradeSkillDisplayName(skillLineID))
 		toast:SetIconTexture(C_TradeSkillUI.GetTradeSkillTexture(skillLineID))
 
-		toast._data.event = event
-		toast._data.skillline_id = skillLineID
-		toast._data.sound_file = C.db.profile.types.recipe.sfx and 73919 -- SOUNDKIT.UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST
-		toast._data.vfx = C.db.profile.types.recipe.vfx
-		toast._data.tradeskill_id = tradeSkillID or skillLineID
+		toast.data.event = event
+		toast.data.skillline_id = skillLineID
+		toast.data.sound_file = C.db.profile.types.recipe.sfx and 73919 -- SOUNDKIT.UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST
+		toast.data.vfx = C.db.profile.types.recipe.vfx
+		toast.data.tradeskill_id = tradeSkillID or skillLineID
 
 		toast:HookScript("OnClick", SkillLineToast_OnClick)
 		toast:Spawn(addon:GetAnchorIDForType("recipe"), C.db.profile.types.recipe.dnd)

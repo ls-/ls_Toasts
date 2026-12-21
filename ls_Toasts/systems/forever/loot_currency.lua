@@ -67,12 +67,12 @@ local function Toast_SetUp(event, id, quantity)
 			toast:SetIconTexture(info.iconFileID)
 			toast:SetAnimatedBottomIconText(quantity, formatter)
 
-			toast._data.count = quantity
-			toast._data.event = event
-			toast._data.link = link
-			toast._data.sound_file = C.db.profile.types.loot_currency.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-			toast._data.vfx = C.db.profile.types.loot_currency.vfx
-			toast._data.tooltip_link = link
+			toast.data.count = quantity
+			toast.data.event = event
+			toast.data.link = link
+			toast.data.sound_file = C.db.profile.types.loot_currency.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
+			toast.data.vfx = C.db.profile.types.loot_currency.vfx
+			toast.data.tooltip_link = link
 
 			if C.db.profile.types.loot_currency.tooltip then
 				toast:HookScript("OnEnter", Toast_OnEnter)
@@ -83,9 +83,9 @@ local function Toast_SetUp(event, id, quantity)
 			toast:Release()
 		end
 	else
-		toast._data.count = toast._data.count + quantity
-		toast:SetTitle(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
-		toast:SetAnimatedBottomIconText(toast._data.count, formatter)
+		toast.data.count = toast.data.count + quantity
+		toast:SetTitle(toast.data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
 		if not isQueued then
 			toast:SetMiddleIconText(quantity)

@@ -56,10 +56,10 @@ local function MissionToast_SetUp(event, garrisonType, missionID, isAdded)
 	toast:SetIconAtlas(missionInfo.typeAtlas, true)
 	toast:SetIconBorderShown(false)
 
-	toast._data.event = event
-	toast._data.mission_id = missionID
-	toast._data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44294 -- SOUNDKIT.UI_GARRISON_TOAST_MISSION_COMPLETE
-	toast._data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
+	toast.data.event = event
+	toast.data.mission_id = missionID
+	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44294 -- SOUNDKIT.UI_GARRISON_TOAST_MISSION_COMPLETE
+	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
 	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
@@ -94,8 +94,8 @@ end
 ------
 
 local function FollowerToast_OnEnter(self)
-	if self._data.follower_id then
-		addon.Tooltip:ShowGarrisonFollower(self._data.follower_id)
+	if self.data.follower_id then
+		addon.Tooltip:ShowGarrisonFollower(self.data.follower_id)
 	end
 end
 
@@ -143,11 +143,11 @@ local function FollowerToast_SetUp(event, garrisonType, followerTypeID, follower
 	toast:SetText(name)
 	toast:SetIconBorderShown(false)
 
-	toast._data.event = event
-	toast._data.follower_id = followerID
-	toast._data.show_arrows = isUpgraded
-	toast._data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44296 -- SOUNDKIT.UI_GARRISON_TOAST_FOLLOWER_GAINED
-	toast._data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
+	toast.data.event = event
+	toast.data.follower_id = followerID
+	toast.data.show_arrows = isUpgraded
+	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44296 -- SOUNDKIT.UI_GARRISON_TOAST_FOLLOWER_GAINED
+	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
 	if C.db.profile.types[typeToKey[garrisonType]].tooltip then
 		toast:HookScript("OnEnter", FollowerToast_OnEnter)
@@ -174,9 +174,9 @@ local function BuildingToast_SetUp(event, buildingName)
 	toast:SetText(buildingName)
 	toast:SetIconTexture("Interface\\Icons\\Garrison_Build")
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.garrison_6_0.sfx and 44295 -- SOUNDKIT.UI_GARRISON_TOAST_BUILDING_COMPLETE
-	toast._data.vfx = C.db.profile.types.garrison_6_0.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.garrison_6_0.sfx and 44295 -- SOUNDKIT.UI_GARRISON_TOAST_BUILDING_COMPLETE
+	toast.data.vfx = C.db.profile.types.garrison_6_0.vfx
 
 	toast:Spawn(addon:GetAnchorIDForType("garrison_6_0"), C.db.profile.types.garrison_6_0.dnd)
 end
@@ -198,8 +198,8 @@ local treeIDToTalentText = {
 }
 
 local function TalentToast_OnEnter(self)
-	if self._data.talend_id then
-		addon.Tooltip:ShowGarrisonTalent(self._data.talend_id)
+	if self.data.talend_id then
+		addon.Tooltip:ShowGarrisonTalent(self.data.talend_id)
 	end
 end
 
@@ -211,10 +211,10 @@ local function TalentToast_SetUp(event, garrisonType, talentID)
 	toast:SetText(talent.name)
 	toast:SetIconTexture(talent.icon)
 
-	toast._data.event = event
-	toast._data.talend_id = talentID
-	toast._data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 73280 -- SOUNDKIT.UI_ORDERHALL_TALENT_READY_TOAST
-	toast._data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
+	toast.data.event = event
+	toast.data.talend_id = talentID
+	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 73280 -- SOUNDKIT.UI_ORDERHALL_TALENT_READY_TOAST
+	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
 	if C.db.profile.types[typeToKey[garrisonType]].tooltip then
 		toast:HookScript("OnEnter", TalentToast_OnEnter)
