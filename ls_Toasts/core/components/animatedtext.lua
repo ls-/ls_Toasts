@@ -93,6 +93,8 @@ do
 		cache[self].targetValue = nil
 		cache[self].formatter = nil
 
+		remove(self)
+
 		self:SetText("")
 	end
 end
