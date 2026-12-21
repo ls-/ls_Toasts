@@ -74,7 +74,9 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 		end
 
 		if not name then
-			return toast:Release()
+			toast:Release()
+
+			return
 		end
 
 		if rarity and rarity >= C.db.profile.colors.threshold then

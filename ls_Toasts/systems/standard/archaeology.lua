@@ -93,7 +93,7 @@ local function FragmentToast_SetUp(event, link, quantity)
 
 			toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
 		else
-			toast:Recycle()
+			toast:Release()
 		end
 	else
 		toast._data.count = toast._data.count + quantity
