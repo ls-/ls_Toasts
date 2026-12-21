@@ -8,7 +8,7 @@ local next = _G.next
 
 -- Mine
 local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward, currencyRewards, itemReward)
-	local toast, isNew, isQueued = addon.Toasts:Get(nil, "quest_id", questID)
+	local toast, isNew, isQueued = addon.Toasts:Get("world", nil, "quest_id", questID)
 	if isUpdate and isNew then
 		toast:Release()
 
@@ -80,7 +80,7 @@ local function Toast_SetUp(event, isUpdate, questID, name, moneyReward, xpReward
 		toast.data.sound_file = C.db.profile.types.world.sfx and 73277 -- SOUNDKIT.UI_WORLDQUEST_COMPLETE
 		toast.data.vfx = C.db.profile.types.world.vfx
 
-		toast:Spawn(addon:GetAnchorIDForType("world"), C.db.profile.types.world.dnd)
+		toast:Spawn(C.db.profile.types.world.dnd)
 	else
 		if itemReward then
 			local _, _, _, _, texture = C_Item.GetItemInfoInstant(itemReward)

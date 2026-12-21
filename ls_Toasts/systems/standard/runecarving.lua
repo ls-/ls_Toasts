@@ -26,7 +26,7 @@ end
 local function Toast_SetUp(event, powerID)
 	local info = C_LegendaryCrafting.GetRuneforgePowerInfo(powerID)
 	if info and info.name ~= "" then
-		local toast = addon.Toasts:Get()
+		local toast = addon.Toasts:Get("runecarving")
 		local name = info.name
 		local color = ITEM_QUALITY_COLORS[5]
 
@@ -56,7 +56,7 @@ local function Toast_SetUp(event, powerID)
 		end
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("runecarving"), C.db.profile.types.runecarving.dnd)
+		toast:Spawn(C.db.profile.types.runecarving.dnd)
 	end
 end
 

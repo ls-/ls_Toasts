@@ -32,7 +32,7 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 		return
 	end
 
-	local toast, isNew, isQueued = addon.Toasts:Get(nil, "source_id", sourceID)
+	local toast, isNew, isQueued = addon.Toasts:Get("transmog", nil, "source_id", sourceID)
 	if isNew then
 		if C.db.profile.colors.border then
 			toast:SetBorderColor(1, 0.5, 1)
@@ -55,7 +55,7 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 		toast.data.visual_id = sourceInfo.itemAppearanceID
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("transmog"), C.db.profile.types.transmog.dnd)
+		toast:Spawn(C.db.profile.types.transmog.dnd)
 	else
 		toast:SetTitle(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
 

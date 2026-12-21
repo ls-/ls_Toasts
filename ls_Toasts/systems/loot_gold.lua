@@ -16,7 +16,7 @@ local function formatter(value)
 end
 
 local function Toast_SetUp(event, quantity)
-	local toast, isNew, isQueued = addon.Toasts:Get(nil, "event", event)
+	local toast, isNew, isQueued = addon.Toasts:Get("loot_gold", nil, "event", event)
 	if isNew then
 		if C.db.profile.colors.border then
 			toast:SetBorderColor(0.9, 0.75, 0.26)
@@ -42,7 +42,7 @@ local function Toast_SetUp(event, quantity)
 		toast.data.sound_file = C.db.profile.types.loot_gold.sfx and 865 -- SOUNDKIT.IG_BACKPACK_COIN_OK
 		toast.data.vfx = C.db.profile.types.loot_gold.vfx
 
-		toast:Spawn(addon:GetAnchorIDForType("loot_gold"), C.db.profile.types.loot_gold.dnd)
+		toast:Spawn(C.db.profile.types.loot_gold.dnd)
 	else
 		toast.data.count = toast.data.count + quantity
 		if m_abs(toast.data.count) < 100 then

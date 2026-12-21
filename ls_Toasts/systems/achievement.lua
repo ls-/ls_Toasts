@@ -34,7 +34,7 @@ end
 
 local function Toast_SetUp(event, achievementID, alreadyEarned, criteriaDescription)
 	local _, name, points, _, _, _, _, _, _, icon, _, isGuildAchievement = GetAchievementInfo(achievementID)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get("achievement")
 
 	if criteriaDescription then
 		toast:SetTitle(L["ACHIEVEMENT_PROGRESSED"])
@@ -75,7 +75,7 @@ local function Toast_SetUp(event, achievementID, alreadyEarned, criteriaDescript
 	end
 
 	toast:HookScript("OnClick", Toast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("achievement"), C.db.profile.types.achievement.dnd)
+	toast:Spawn(C.db.profile.types.achievement.dnd)
 end
 
 local function ACHIEVEMENT_EARNED(achievementID, alreadyEarned)

@@ -30,7 +30,7 @@ end
 local function MissionToast_SetUp(event, garrisonType, missionID, isAdded)
 	local missionInfo = C_Garrison.GetBasicMissionInfo(missionID)
 	local rarity = missionInfo.isRare and 3 or 1
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get(typeToKey[garrisonType])
 
 	if isAdded then
 		toast:SetTitle(L["GARRISON_MISSION_ADDED"])
@@ -61,7 +61,7 @@ local function MissionToast_SetUp(event, garrisonType, missionID, isAdded)
 	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44294 -- SOUNDKIT.UI_GARRISON_TOAST_MISSION_COMPLETE
 	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
-	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
+	toast:Spawn(C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
 
 local function GARRISON_MISSION_FINISHED(followerTypeID, missionID)
@@ -102,7 +102,7 @@ end
 local function FollowerToast_SetUp(event, garrisonType, followerTypeID, followerID, name, textureKit, level, quality, isUpgraded)
 	local followerInfo = C_Garrison.GetFollowerInfo(followerID)
 	local followerStrings = GarrisonFollowerOptions[followerTypeID].strings
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get(typeToKey[garrisonType])
 
 	if followerTypeID == Enum.GarrisonFollowerType.FollowerType_6_0_Boat then
 		toast:SetIconOffset(-2, -1)
@@ -153,7 +153,7 @@ local function FollowerToast_SetUp(event, garrisonType, followerTypeID, follower
 		toast:HookScript("OnEnter", FollowerToast_OnEnter)
 	end
 
-	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
+	toast:Spawn(C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
 
 local function GARRISON_FOLLOWER_ADDED(followerID, name, _, level, quality, isUpgraded, textureKit, followerTypeID)
@@ -168,7 +168,7 @@ end
 ------
 
 local function BuildingToast_SetUp(event, buildingName)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get(typeToKey[garrisonType])
 
 	toast:SetTitle(L["GARRISON_NEW_BUILDING"])
 	toast:SetText(buildingName)
@@ -205,7 +205,7 @@ end
 
 local function TalentToast_SetUp(event, garrisonType, talentID)
 	local talent = C_Garrison.GetTalentInfo(talentID)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get(typeToKey[garrisonType])
 
 	toast:SetTitle(treeIDToTalentText[talent.treeID] or garrTypeToTalentText[garrisonType])
 	toast:SetText(talent.name)
@@ -220,7 +220,7 @@ local function TalentToast_SetUp(event, garrisonType, talentID)
 		toast:HookScript("OnEnter", TalentToast_OnEnter)
 	end
 
-	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
+	toast:Spawn(C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
 
 local function GARRISON_TALENT_COMPLETE(garrisonType, doAlert)

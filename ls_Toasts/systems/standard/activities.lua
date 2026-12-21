@@ -20,7 +20,7 @@ end
 local function Toast_SetUp(event, perksActivityID)
 	local info = C_PerksActivities.GetPerksActivityInfo(perksActivityID)
 	if info and info.activityName ~= "" then
-		local toast = addon.Toasts:Get()
+		local toast = addon.Toasts:Get("activities")
 
 		toast:SetTitle(L["ACTIVITIES_PROGRESSED"])
 		toast:SetText(info.activityName)
@@ -33,7 +33,7 @@ local function Toast_SetUp(event, perksActivityID)
 		toast.data.vfx = C.db.profile.types.activities.vfx
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("activities"), C.db.profile.types.activities.dnd)
+		toast:Spawn(C.db.profile.types.activities.dnd)
 	end
 end
 

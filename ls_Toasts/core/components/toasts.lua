@@ -12,9 +12,7 @@ local type = _G.type
 local unpack = _G.unpack
 
 -- Mine
-local freeToasts = {}
 local toasts = {}
-
 local toast_proto = {}
 do
 	function toast_proto:OnShow()
@@ -32,7 +30,7 @@ do
 
 	function toast_proto:OnClick(button)
 		if button == "RightButton" then
-			self:Release()
+			self:GetAnchor():DequeueToast(self, true)
 		end
 	end
 
@@ -85,61 +83,14 @@ do
 		self:SetAlpha(1)
 	end
 
-	local order = 0
-	function toast_proto:Spawn(anchorID, isDND)
-		order = order + 1
-
-		self.data.anchor = anchorID
-		self.data.dnd = isDND
-		self.data.order = order
-
-		local config = addon:GetAnchorConfigByID(anchorID)
-
-		self:SetScale(config.scale)
-		self.AnimOut.Anim1:SetStartDelay(config.fadeout_delay)
-
-		P:Queue(self, anchorID)
+	function toast_proto:Spawn(isDND)
+		self:GetAnchor():QueueToast(self, isDND)
 
 		P.CallbackHandler:Fire("ToastSpawned", self)
 	end
 
 	function toast_proto:Release()
-		self:SetParent(UIParent)
-		self:ClearAllPoints()
-		self:SetAlpha(1)
-		self:Hide()
-		self:SetScript("OnClick", self.OnClick)
-		self:SetScript("OnEnter", self.OnEnter)
-
-		self:HideArrows()
-		self:StopFadeIn()
-		self:StopFadeOut()
-		self:SetLeavesShown(false)
-		self:SetDragonShown(false)
-		self:SetIconOffset(0, 0)
-		self:SetIconSize(42, 42)
-		self:SetIconBorderShown(true)
-		self:SetIconHighlightShown(false)
-		self:ResetBottomIconText()
-		self:ResetMiddleIconText()
-		self:ResetTopIconText()
-		self:ResetText()
-		self:SetTitle("")
-		self:ResetSlots()
-
-		P:ResetSkin(self)
-
-		-- a toast that's recycled before spawning
-		if self.data.anchor then
-			P:Dequeue(self, self.data.anchor)
-		end
-
-		t_wipe(self.data)
-		t_insert(freeToasts, self)
-
-		self.data.init_show = true
-
-		P.CallbackHandler:Fire("ToastReleased", self)
+		self:GetAnchor():DequeueToast(self)
 	end
 
 	function toast_proto:SetBackground(id)
@@ -341,6 +292,10 @@ do
 	function toast_proto:HideArrows()
 		self.Arrows:Stop()
 	end
+
+	function toast_proto:SetFadeOutDelay(...)
+		self.AnimOut.Anim1:SetStartDelay(...)
+	end
 end
 
 local function toastAnimIn_OnFinished(self)
@@ -353,11 +308,14 @@ local function toastAnimIn_OnFinished(self)
 end
 
 local function toastAnimOut_OnFinished(self)
-	self:GetParent():Release()
+	local toast = self:GetParent()
+	toast:GetAnchor():DequeueToast(toast)
 end
 
+local anchorFuncCache = {}
+
 local num = 0
-local function constructToast()
+local function constructToast(anchor)
 	num = num + 1
 
 	local toast = Mixin(CreateFrame("Button", "LSToast" .. num, UIParent), toast_proto)
@@ -589,7 +547,13 @@ local function constructToast()
 		init_show = true,
 	}
 
-	P:SetSkin(toast, C.db.profile.skin)
+	if not anchorFuncCache[anchor] then
+		anchorFuncCache[anchor] = function()
+			return anchor
+		end
+	end
+
+	toast.GetAnchor = anchorFuncCache[anchor]
 
 	t_insert(toasts, toast)
 
@@ -598,35 +562,86 @@ local function constructToast()
 	return toast
 end
 
+local function recycleToast(toast)
+	toast:ClearAllPoints()
+	toast:Hide()
+	toast:SetScript("OnClick", toast.OnClick)
+	toast:SetScript("OnEnter", toast.OnEnter)
+
+	toast:HideArrows()
+	toast:StopFadeIn()
+	toast:StopFadeOut()
+	toast:SetLeavesShown(false)
+	toast:SetDragonShown(false)
+	toast:SetIconOffset(0, 0)
+	toast:SetIconSize(42, 42)
+	toast:SetIconBorderShown(true)
+	toast:SetIconHighlightShown(false)
+	toast:ResetBottomIconText()
+	toast:ResetMiddleIconText()
+	toast:ResetTopIconText()
+	toast:ResetText()
+	toast:SetTitle("")
+	toast:ResetSlots()
+
+	t_wipe(toast.data)
+
+	toast.data.init_show = true
+
+	P.CallbackHandler:Fire("ToastRecycled", toast)
+end
+
+--[[
+toast's lifecycle:
+- constructToast
+- toast:Spawn
+- anchor:QueueToast
+- anchor:RefreshQueue
+- anchor:DequeueToast
+- anchor:ReleaseToast
+- recycleToast
+]]
+
+local toast_pool_proto = {}
+do
+end
+
+function addon.Toasts:CreatePool(anchor)
+	local pool = Mixin(CreateUnsecuredObjectPool(
+			function()
+				return constructToast(anchor)
+			end,
+			function(_, toast, isNew)
+				if isNew then return end
+
+				recycleToast(toast)
+			end
+		),
+		toast_pool_proto
+	)
+
+	return pool
+end
+
 function addon.Toasts:Find(toastEvent, dataType, dataValue)
 	if dataType and dataValue then
-		for _, queuedToasts in next, P:GetQueuedToasts() do
-			for _, t in next, queuedToasts do
-				if (not toastEvent or toastEvent == t.data.event) and (t.data[dataType] == dataValue) then
-					return t, true
-				end
-			end
-		end
-
-		for _, activeToasts in next, P:GetActiveToasts() do
-			for _, t in next, activeToasts do
-				if (not toastEvent or toastEvent == t.data.event) and (t.data[dataType] == dataValue) then
-					return t
-				end
+		for _, anchor in next, addon.Anchor:GetActive() do
+			local toast, isQueued = anchor:FindToast(toastEvent, dataType, dataValue)
+			if toast then
+				return toast, isQueued
 			end
 		end
 	end
 end
 
-function addon.Toasts:Get(toastEvent, dataType, dataValue)
+function addon.Toasts:Get(toastType, toastEvent, dataType, dataValue)
 	local toast, isQueued = addon.Toasts:Find(toastEvent, dataType, dataValue)
-	local isNew
+	local isNew = false
 
 	if not toast then
-		toast = t_remove(freeToasts, 1)
-		if not toast then
-			toast = constructToast()
-		end
+		local anchorID = addon:GetAnchorIDForType(toastType)
+		local anchor = addon.Anchor:Get(anchorID)
+		toast = anchor:AcquireToast()
 
 		isNew = true
 	end

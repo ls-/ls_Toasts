@@ -37,7 +37,6 @@ core\changelog.lua
 core\config.lua
 core\ie.lua
 core\manager.lua
-core\queue.lua
 core\skin.lua
 core\system.lua
 

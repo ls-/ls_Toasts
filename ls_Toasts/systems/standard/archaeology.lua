@@ -9,7 +9,7 @@ local m_random = _G.math.random
 
 -- Mine
 local function DigsiteToast_SetUp(event, researchFieldID)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get("archaeology")
 	local raceName, raceTexture = GetArchaeologyRaceInfoByID(researchFieldID)
 
 	if C.db.profile.colors.border then
@@ -28,7 +28,7 @@ local function DigsiteToast_SetUp(event, researchFieldID)
 	toast.data.sound_file = C.db.profile.types.archaeology.sfx and 38326 -- SOUNDKIT.UI_DIG_SITE_COMPLETION_TOAST
 	toast.data.vfx = C.db.profile.types.archaeology.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
+	toast:Spawn(C.db.profile.types.archaeology.dnd)
 end
 
 local function ARTIFACT_DIGSITE_COMPLETE(researchFieldID)
@@ -67,7 +67,7 @@ local function formatter(value)
 end
 
 local function FragmentToast_SetUp(event, link, quantity)
-	local toast, isNew, isQueued = addon.Toasts:Get(event, "link", link)
+	local toast, isNew, isQueued = addon.Toasts:Get("archaeology", event, "link", link)
 	if isNew then
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then
@@ -91,7 +91,7 @@ local function FragmentToast_SetUp(event, link, quantity)
 			toast.data.vfx = C.db.profile.types.archaeology.vfx
 			toast.data.tooltip_link = link
 
-			toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
+			toast:Spawn(C.db.profile.types.archaeology.dnd)
 		else
 			toast:Release()
 		end

@@ -102,7 +102,7 @@ local function Toast_SetUp(event, link, quantity)
 			return
 		end
 	else
-		toast, isNew, isQueued = addon.Toasts:Get(event, "link", sanitizedLink)
+		toast, isNew, isQueued = addon.Toasts:Get("loot_common", event, "link", sanitizedLink)
 	end
 
 	if isNew then
@@ -206,7 +206,7 @@ local function Toast_SetUp(event, link, quantity)
 		end
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("loot_common"), C.db.profile.types.loot_common.dnd)
+		toast:Spawn(C.db.profile.types.loot_common.dnd)
 	else
 		toast.data.count = toast.data.count + quantity
 		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
@@ -394,6 +394,12 @@ local function Test()
 	_, link = C_Item.GetItemInfo(236767)
 	if link then
 		Toast_SetUp("COMMON_LOOT_TEST", link, m_random(9, 99))
+	end
+
+	-- heirloom, Tattered Dreadmist Mask
+	_, link = C_Item.GetItemInfo("item:122250::::::::70:64:::::::::")
+	if link then
+		Toast_SetUp("COMMON_LOOT_TEST", link, 1)
 	end
 
 	-- relic, Apocron's Energy Core

@@ -303,7 +303,7 @@ function addon:CreateAceConfig()
 				order = 2,
 				type = "execute",
 				name = L["FLUSH_QUEUE"],
-				func = function() P:FlushQueue() end,
+				func = function() addon.Anchor:FlushActive() end,
 			},
 			general = {
 				order = 10,

@@ -44,7 +44,7 @@ end
 local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isUpgraded, baseQuality, isLegendary, isAzerite, isCorrupted, rollType, roll)
 	if link then
 		local sanitizedLink, originalLink, _, itemID = E:SanitizeLink(link)
-		local toast, isNew, isQueued = addon.Toasts:Get(event, "link", sanitizedLink)
+		local toast, isNew, isQueued = addon.Toasts:Get("loot_special", event, "link", sanitizedLink)
 		if isNew then
 			local name, _, quality, _, _, _, _, _, equipLoc, icon, _, classID, subClassID, _, expansionID = C_Item.GetItemInfo(originalLink)
 			local isLegacyEquipment = ((equipLoc and equipLoc ~= "INVTYPE_NON_EQUIP_IGNORE") or (classID == 3 and subClassID == 11))
@@ -151,7 +151,7 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 			end
 
 			toast:HookScript("OnClick", Toast_OnClick)
-			toast:Spawn(addon:GetAnchorIDForType("loot_special"), C.db.profile.types.loot_special.dnd)
+			toast:Spawn(C.db.profile.types.loot_special.dnd)
 		else
 			toast.data.count = toast.data.count + quantity
 			toast:SetAnimatedBottomIconText(toast.data.count, formatter)
@@ -269,12 +269,6 @@ local function Test()
 
 	-- legendary, Aman'Thul's Vision
 	_, link = C_Item.GetItemInfo("item:154172::::::::110:64:::1:3571:::")
-	if link then
-		Toast_SetUp("SPECIAL_LOOT_TEST", link, 1, nil, nil, nil, nil, true)
-	end
-
-	-- heirloom, Tattered Dreadmist Mask
-	_, link = C_Item.GetItemInfo("item:122250::::::::70:64:::::::::")
 	if link then
 		Toast_SetUp("SPECIAL_LOOT_TEST", link, 1, nil, nil, nil, nil, true)
 	end

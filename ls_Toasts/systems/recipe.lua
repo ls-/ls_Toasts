@@ -37,7 +37,7 @@ local function RecipeToast_SetUp(event, recipeID, recipeLevel)
 	if skillLineID then
 		local spellInfo = C_Spell.GetSpellInfo(recipeID)
 		if spellInfo then
-			local toast = addon.Toasts:Get()
+			local toast = addon.Toasts:Get("recipe")
 
 			if recipeLevel then
 				toast:SetBottomIconText(rankTextures[recipeLevel])
@@ -60,7 +60,7 @@ local function RecipeToast_SetUp(event, recipeID, recipeLevel)
 			end
 
 			toast:HookScript("OnClick", RecipeToast_OnClick)
-			toast:Spawn(addon:GetAnchorIDForType("recipe"), C.db.profile.types.recipe.dnd)
+			toast:Spawn(C.db.profile.types.recipe.dnd)
 		end
 	end
 end
@@ -87,7 +87,7 @@ end
 local function SkillLineToast_SetUp(event, skillLineID, tradeSkillID)
 	local name = C_TradeSkillUI.GetTradeSkillDisplayName(skillLineID)
 	if name then
-		local toast = addon.Toasts:Get()
+		local toast = addon.Toasts:Get("recipe")
 
 		toast:SetBackground("recipe")
 		toast:SetTitle(L["FEATURE_UNLOCKED"])
@@ -101,7 +101,7 @@ local function SkillLineToast_SetUp(event, skillLineID, tradeSkillID)
 		toast.data.tradeskill_id = tradeSkillID or skillLineID
 
 		toast:HookScript("OnClick", SkillLineToast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("recipe"), C.db.profile.types.recipe.dnd)
+		toast:Spawn(C.db.profile.types.recipe.dnd)
 	end
 end
 

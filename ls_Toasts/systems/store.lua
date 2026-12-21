@@ -55,7 +55,7 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 
 	if payloadLink then
 		local sanitizedLink, originalLink = E:SanitizeLink(payloadLink)
-		toast, isNew = addon.Toasts:Get(event, "link", sanitizedLink)
+		toast, isNew = addon.Toasts:Get("store", event, "link", sanitizedLink)
 		if not isNew then return end
 
 		_, _, quality = C_Item.GetItemInfo(originalLink)
@@ -63,7 +63,7 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 		toast.data.link = sanitizedLink
 		toast.data.tooltip_link = originalLink
 	else
-		toast = addon.Toasts:Get()
+		toast = addon.Toasts:Get("store")
 	end
 
 	if entitlementType == Enum.WoWEntitlementType.Appearance then
@@ -107,7 +107,7 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 	end
 
 	toast:HookScript("OnClick", EntitlementToast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("store"), C.db.profile.types.store.dnd)
+	toast:Spawn(C.db.profile.types.store.dnd)
 end
 
 local function getItemLink(itemID, textureID)
@@ -162,7 +162,7 @@ local function GuildToast_OnClick()
 end
 
 local function GuildToast_SetUp(event, guildName)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get("store")
 
 	toast:SetBackground("store")
 	toast:SetTitle(L["GUILD_RENAMED"])
@@ -174,7 +174,7 @@ local function GuildToast_SetUp(event, guildName)
 	toast.data.vfx = C.db.profile.types.store.vfx
 
 	toast:HookScript("OnClick", GuildToast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("store"), C.db.profile.types.store.dnd)
+	toast:Spawn(C.db.profile.types.store.dnd)
 end
 
 local function REQUESTED_GUILD_RENAME_RESULT(guildName, status)

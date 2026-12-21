@@ -6,7 +6,7 @@ local _G = getfenv(0)
 
 -- Mine
 local function TaskToast_SetUp(event, taskName)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get("housing")
 
 	toast:SetTitle(L["HOUSING_ENDEAVOR_COMPLETED"])
 	toast:SetText(taskName)
@@ -16,7 +16,7 @@ local function TaskToast_SetUp(event, taskName)
 	toast.data.sound_file = C.db.profile.types.housing.sfx and 333048 -- SOUNDKIT.HOUSING_ENDEAVORS_TASK_COMPLETE_TOAST
 	toast.data.vfx = C.db.profile.types.housing.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("housing"), C.db.profile.types.housing.dnd)
+	toast:Spawn(C.db.profile.types.housing.dnd)
 end
 
 local function INITIATIVE_TASK_COMPLETED(...)
@@ -43,7 +43,7 @@ local houseItemIcons = {
 }
 
 local function ItemToast_SetUp(event, itemType, itemName, itemIcon, decorID)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get("housing")
 
 	toast:SetTitle(houseItemTitles[itemType])
 	toast:SetText(itemName)
@@ -56,7 +56,7 @@ local function ItemToast_SetUp(event, itemType, itemName, itemIcon, decorID)
 	toast.data.vfx = C.db.profile.types.housing.vfx
 
 	toast:HookScript("OnClick", ItemToast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("housing"), C.db.profile.types.housing.dnd)
+	toast:Spawn(C.db.profile.types.housing.dnd)
 end
 
 local function NEW_HOUSING_ITEM_ACQUIRED(itemType, ...)

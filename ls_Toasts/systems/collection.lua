@@ -50,7 +50,7 @@ local function formatter(value)
 end
 
 local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
-	local toast, isNew, isQueued = addon.Toasts:Get(event, "collection_id", ID)
+	local toast, isNew, isQueued = addon.Toasts:Get("collection", event, "collection_id", ID)
 	if isNew then
 		local color, name, icon, rarity, _
 
@@ -110,7 +110,7 @@ local function Toast_SetUp(event, ID, isMount, isPet, isToy, isCampsite)
 		toast.data.vfx = C.db.profile.types.collection.vfx
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("collection"), C.db.profile.types.collection.dnd)
+		toast:Spawn(C.db.profile.types.collection.dnd)
 	else
 		toast.data.count = toast.data.count + 1
 		toast:SetAnimatedBottomIconText(toast.data.count, formatter)

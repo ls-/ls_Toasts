@@ -114,11 +114,11 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 	-- Check if there's a toast for this item from another event
 	toast, isQueued = addon.Toasts:Find(nil, "item_id", itemID)
 	if toast then
-		if toast._data.event ~= event then
+		if toast.data.event ~= event then
 			return
 		end
 	else
-		toast, isNew, isQueued = addon.Toasts:Get(event, "link", sanitizedLink)
+		toast, isNew, isQueued = addon.Toasts:Get("loot_item", event, "link", sanitizedLink)
 	end
 
 	if isNew then
@@ -209,7 +209,7 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 		end
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("loot_item"), C.db.profile.types.loot_item.dnd)
+		toast:Spawn(C.db.profile.types.loot_item.dnd)
 	else
 		toast.data.count = toast.data.count + quantity
 		toast:SetAnimatedBottomIconText(toast.data.count, formatter)

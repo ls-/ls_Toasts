@@ -25,8 +25,8 @@ local BLACKLIST = {
 local MULT = {}
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		addon.Tooltip:ShowHyperlink(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		addon.Tooltip:ShowHyperlink(self.data.tooltip_link)
 	end
 end
 
@@ -36,7 +36,7 @@ end
 
 local function Toast_SetUp(event, id, quantity)
 	local link = "currency:" .. id
-	local toast, isNew, isQueued = addon.Toasts:Get(event, "link", link)
+	local toast, isNew, isQueued = addon.Toasts:Get("loot_currency", event, "link", link)
 	if isNew then
 		if C.db.profile.types.loot_currency.filters[id] and m_abs(quantity) < C.db.profile.types.loot_currency.filters[id] then
 			toast:Release()
@@ -78,7 +78,7 @@ local function Toast_SetUp(event, id, quantity)
 				toast:HookScript("OnEnter", Toast_OnEnter)
 			end
 
-			toast:Spawn(addon:GetAnchorIDForType("loot_currency"), C.db.profile.types.loot_currency.dnd)
+			toast:Spawn(C.db.profile.types.loot_currency.dnd)
 		else
 			toast:Release()
 		end

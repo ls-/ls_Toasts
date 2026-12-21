@@ -6,7 +6,7 @@ local _G = getfenv(0)
 
 -- Mine
 local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpReward, numItemRewards, isScenario, isScenarioBonusComplete)
-	local toast = addon.Toasts:Get()
+	local toast = addon.Toasts:Get("instance")
 	local title = L["DUNGEON_COMPLETED"]
 	local soundFile = 17316 -- SOUNDKIT.LFG_REWARDS
 
@@ -57,7 +57,7 @@ local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpR
 	toast.data.sound_file = C.db.profile.types.instance.sfx and soundFile
 	toast.data.vfx = C.db.profile.types.instance.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("instance"), C.db.profile.types.instance.dnd)
+	toast:Spawn(C.db.profile.types.instance.dnd)
 end
 
 local function LFG_COMPLETION_REWARD()

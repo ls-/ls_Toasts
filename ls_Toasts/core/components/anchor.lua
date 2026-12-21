@@ -4,20 +4,65 @@ addon.Anchor = {}
 
 -- Lua
 local _G = getfenv(0)
+local hooksecurefunc = _G.hooksecurefunc
+local ipairs = _G.ipairs
 local m_floor = _G.math.floor
+local m_min = _G.math.min
+local m_random = _G.math.random
 local next = _G.next
 local s_format = _G.string.format
 local t_insert = _G.table.insert
+local t_removemulti = _G.table.removemulti
+local t_removevalue = _G.table.removevalue
+local t_wipe = _G.table.wipe
 local tonumber = _G.tonumber
 local tostring = _G.tostring
-local unpack = _G.unpack
 local type = _G.type
-local m_random = _G.math.random
+local unpack = _G.unpack
 
 -- Mine
 local anchors = {}
 local activeAnchors = {}
 local options = {}
+
+E:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+	for _, anchor in next, activeAnchors do
+		anchor:DeferredRefreshQueue()
+	end
+end)
+
+local fullscreenParent = UIParent
+
+local function reparentRefresh(parent)
+	if fullscreenParent == parent then
+		for _, anchor in next, activeAnchors do
+			anchor:ReparentToasts()
+			anchor:Resume()
+			anchor:DeferredRefreshQueue()
+		end
+	end
+end
+
+-- do this in case it's a cinematic frame that's hiding UIParent
+UIParent:HookScript("OnHide", function()
+	for _, anchor in next, activeAnchors do
+		anchor:Pause()
+	end
+end)
+
+UIParent:HookScript("OnShow", function(self)
+	reparentRefresh(self)
+end)
+
+hooksecurefunc(AlertFrame, "SetFullScreenFrame", function(_, frame)
+	fullscreenParent = frame
+
+	reparentRefresh(frame)
+end)
+
+hooksecurefunc(AlertFrame, "ClearFullScreenFrame", function()
+	fullscreenParent = UIParent
+end)
 
 local costructAnchor
 do
@@ -31,6 +76,8 @@ do
 		}
 
 		local function dummyToastOnShow(self)
+			if not activeAnchors[self:GetID()] then return end
+
 			local config = addon:GetAnchorConfigByID(self:GetID())
 
 			self:SetScale(config.scale)
@@ -164,25 +211,208 @@ do
 	end
 
 	local function anchorOnSizeChanged(self)
-		if self.isEditing then
-			local config = addon:GetAnchorConfigByID(self:GetID())
+		if not activeAnchors[self:GetID()] then return end
+
+		if self:IsPaused() then
+			local config = self:GetConfig()
 
 			self.DummyToast:SetScale(config.scale)
 		end
 	end
 
 	local function onPositionChanged(anchor, layoutName, point, x, y)
-		C.db.profile.layouts[layoutName].anchors[anchor:GetID()].point.point = point
-		C.db.profile.layouts[layoutName].anchors[anchor:GetID()].point.x = x
-		C.db.profile.layouts[layoutName].anchors[anchor:GetID()].point.y = y
+		local index = anchor:GetID()
+		if not activeAnchors[index] then return end
+
+		C.db.profile.layouts[layoutName].anchors[index].point.point = point
+		C.db.profile.layouts[layoutName].anchors[index].point.x = x
+		C.db.profile.layouts[layoutName].anchors[index].point.y = y
 	end
 
 	local function floatFormatter(value)
 		return s_format("%.1f", value)
 	end
 
+	local anchor_proto = {}
+	do
+		function anchor_proto:AcquireToast()
+			local toast = self.toastPool:Acquire()
+
+			--! make skins anchor-specific
+			P:SetSkin(toast, C.db.profile.skin)
+
+			return toast
+		end
+
+		function anchor_proto:ReleaseToast(toast)
+			--! make skins anchor-specific
+			P:ResetSkin(toast)
+
+			self.toastPool:Release(toast)
+		end
+
+		function anchor_proto:ReparentToasts()
+			for _, toast in next, self.active do
+				toast:SetParent(fullscreenParent)
+			end
+		end
+
+		function anchor_proto:FindToast(event, dataType, dataValue)
+			for _, toast in next, self.active do
+				if (not event or event == toast.data.event) and (toast.data[dataType] == dataValue) then
+					return toast
+				end
+			end
+
+			for _, toast in next, self.queued do
+				if (not event or event == toast.data.event) and (toast.data[dataType] == dataValue) then
+					return toast, true
+				end
+			end
+
+			for _, toast in next, self.queuedDND do
+				if (not event or event == toast.data.event) and (toast.data[dataType] == dataValue) then
+					return toast, true
+				end
+			end
+		end
+
+		function anchor_proto:QueueToast(toast, isDND)
+			if isDND then
+				t_insert(self.queuedDND, toast)
+			else
+				t_insert(self.queued, toast)
+			end
+
+			self:DeferredRefreshQueue()
+		end
+
+		function anchor_proto:DequeueToast(toast, isInstant)
+			t_removevalue(self.queued, toast)
+			t_removevalue(self.queuedDND, toast)
+
+			if t_removevalue(self.active, toast) > 0 then
+				if isInstant then
+					self:RefreshQueue()
+				else
+					self:DeferredRefreshQueue()
+				end
+			end
+
+			self:ReleaseToast(toast)
+		end
+
+		function anchor_proto:Flush()
+			t_wipe(self.active)
+			t_wipe(self.queued)
+			t_wipe(self.queuedDND)
+
+			self.toastPool:ReleaseAll()
+		end
+
+		function anchor_proto:Pause()
+			self.isPaused = true
+
+			self.DummyToast:Show()
+		end
+
+		function anchor_proto:Resume()
+			self.isPaused = false
+
+			self.DummyToast:Hide()
+		end
+
+		function anchor_proto:IsPaused()
+			return self.isPaused
+		end
+
+		function anchor_proto:GetConfig()
+			return addon:GetAnchorConfigByID(self:GetID())
+		end
+
+		function anchor_proto:DeferredRefreshQueue()
+			if not self.deferredUpdate then
+				self.deferredUpdate = function()
+					self:RefreshQueue()
+
+					self.timer = nil
+				end
+			end
+
+			if not self.timer then
+				self.timer = C_Timer.NewTimer(0.1, self.deferredUpdate)
+			end
+		end
+
+		local function setUpToast(toast, config)
+			toast:SetParent(fullscreenParent)
+			toast:SetFrameStrata(C.db.profile.strata)
+			toast:SetScale(config.scale)
+			toast:SetFadeOutDelay(config.fadeout_delay)
+			toast:Show()
+
+			return toast
+		end
+
+		function anchor_proto:RefreshQueue()
+			if not activeAnchors[self:GetID()] then return end
+			if not fullscreenParent:IsShown() then return end
+
+			local config = self:GetConfig()
+			local active = self.active
+
+			if not self:IsPaused() then
+				if #active < config.max_active_toasts then
+					local num = m_min(config.max_active_toasts - #active, #self.queued)
+					for _, queued in next, {t_removemulti(self.queued, 1, num)} do
+						t_insert(active, setUpToast(queued, config))
+					end
+
+					if not InCombatLockdown() then
+						num = m_min(config.max_active_toasts - #active, #self.queuedDND)
+						for _, queued in next, {t_removemulti(self.queuedDND, 1, num)} do
+							t_insert(active, setUpToast(queued, config))
+						end
+					end
+				end
+			end
+
+			local scale = config.scale
+			local xStep = 224 * scale + config.growth_offset_x
+			local yStep = 48 * scale + config.growth_offset_y
+
+			for i, toast in ipairs(active) do
+				if config.growth_direction == "DOWN" then
+					if i == 1 then
+						toast:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
+					else
+						toast:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -yStep * (i - 1))
+					end
+				elseif config.growth_direction == "UP" then
+					if i == 1 then
+						toast:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 0, 0)
+					else
+						toast:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 0, yStep * (i - 1))
+					end
+				elseif config.growth_direction == "LEFT" then
+					if i == 1 then
+						toast:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, 0)
+					else
+						toast:SetPoint("TOPRIGHT", self, "TOPRIGHT", -xStep * (i - 1), 0)
+					end
+				elseif config.growth_direction == "RIGHT" then
+					if i == 1 then
+						toast:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
+					else
+						toast:SetPoint("TOPLEFT", self, "TOPLEFT", xStep * (i - 1), 0)
+					end
+				end
+			end
+		end
+	end
+
 	function costructAnchor(index)
-		local anchor = CreateFrame("Button", "LSToastAnchor" .. index, UIParent)
+		local anchor = Mixin(CreateFrame("Button", "LSToastAnchor" .. index, UIParent), anchor_proto)
 		anchor:SetID(index)
 		anchor:SetClampedToScreen(true)
 		anchor:SetClampRectInsets(-4, 4, 4, -4)
@@ -190,6 +420,12 @@ do
 		anchor:Hide()
 
 		anchor.DummyToast = constructDummyToast(anchor, index)
+
+		anchor.toastPool = addon.Toasts:CreatePool(anchor)
+		anchor.active = {}
+		anchor.queued = {}
+		anchor.queuedDND = {}
+		anchor.timer = nil
 
 		LEM:AddFrame(anchor, onPositionChanged, D.profile.layouts["*"].anchors["**"].point, L["ANCHOR_FRAME_#"]:format(index))
 
@@ -266,7 +502,7 @@ do
 					if C.db.profile.layouts[layoutName].anchors[index].growth_direction ~= value then
 						C.db.profile.layouts[layoutName].anchors[index].growth_direction = value
 
-						P:RefreshQueues()
+						anchor:DeferredRefreshQueue()
 					end
 				end,
 				values = {
@@ -304,7 +540,7 @@ do
 					if C.db.profile.layouts[layoutName].anchors[index].growth_offset_x ~= value then
 						C.db.profile.layouts[layoutName].anchors[index].growth_offset_x = value
 
-						P:RefreshQueues()
+						anchor:DeferredRefreshQueue()
 					end
 				end,
 				minValue = 4,
@@ -323,7 +559,7 @@ do
 					if C.db.profile.layouts[layoutName].anchors[index].growth_offset_y ~= value then
 						C.db.profile.layouts[layoutName].anchors[index].growth_offset_y = value
 
-						P:RefreshQueues()
+						anchor:DeferredRefreshQueue()
 					end
 				end,
 				minValue = 4,
@@ -332,24 +568,17 @@ do
 			},
 		})
 
-		LEM:RegisterCallback("layout", function()
-			if not activeAnchors[index] then return end
-
-			anchor.DummyToast:SetShown(anchor.isEditing)
-		end)
-
 		LEM:RegisterCallback("enter", function()
 			if not activeAnchors[index] then return end
 
-			anchor.isEditing = true
-			anchor.DummyToast:Show()
+			anchor:Pause()
 		end)
 
 		LEM:RegisterCallback("exit", function()
 			if not activeAnchors[index] then return end
 
-			anchor.isEditing = false
-			anchor.DummyToast:Hide()
+			anchor:Resume()
+			anchor:RefreshQueue()
 		end)
 
 		t_insert(anchors, index, anchor)
@@ -384,7 +613,7 @@ do
 			-- while a pool could be used here, it's rarely used, so it's not worth it
 			activeAnchors[index] = anchors[index] or costructAnchor(index)
 
-			P:SetUpQueues(index)
+			activeAnchors[index]:Flush()
 
 			if not options[index] then
 				options[index] = {
@@ -429,8 +658,9 @@ end
 local function removeAnchor(index)
 	if index ~= 1 and activeAnchors[index] then
 
+		activeAnchors[index]:Resume()
+		activeAnchors[index]:Flush()
 		activeAnchors[index]:Hide()
-		activeAnchors[index].DummyToast:Hide()
 		activeAnchors[index] = nil
 
 		C.options.args.anchors.args[tostring(index)] = nil
@@ -441,8 +671,6 @@ local function layoutCallback(layoutName)
 	-- AceDB takes care of layout table duplication
 	local layout = C.db.profile.layouts[layoutName]
 	local numAnchorConfigs = addon:GetNumAnchorConfigs()
-
-	P:FlushQueue()
 
 	for i = 1, numAnchorConfigs do
 		addAnchor(i)
@@ -463,7 +691,14 @@ local function layoutCallback(layoutName)
 		anchor:SetSize(224 * config.scale, 48 * config.scale)
 		anchor:ClearAllPoints()
 		anchor:SetPoint(config.point.point, config.point.x, config.point.y)
-		anchor:SetShown(LEM.isEditing)
+
+		if LEM.isEditing then
+			anchor:Show()
+			anchor:Pause()
+		else
+			anchor:Hide()
+			anchor:Resume()
+		end
 	end
 end
 
@@ -487,6 +722,20 @@ end
 
 function addon.Anchor:Get(index)
 	return activeAnchors[index]
+end
+
+function addon.Anchor:Flush(index)
+	activeAnchors[index]:Flush()
+end
+
+function addon.Anchor:FlushActive()
+	for _, anchor in next, activeAnchors do
+		anchor:Flush()
+	end
+end
+
+function addon.Anchor:GetActive()
+	return activeAnchors
 end
 
 function addon.Anchor:UpdateOptions()
