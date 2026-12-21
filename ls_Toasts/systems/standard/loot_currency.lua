@@ -1400,7 +1400,7 @@ local function Toast_SetUp(event, id, quantity)
 
 			toast:Spawn(addon:GetAnchorIDForType("loot_currency"), C.db.profile.types.loot_currency.dnd)
 		else
-			toast:Recycle()
+			toast:Release()
 		end
 	else
 		toast.data.count = toast.data.count + quantity
