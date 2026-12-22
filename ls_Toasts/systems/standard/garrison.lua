@@ -168,7 +168,7 @@ end
 ------
 
 local function BuildingToast_SetUp(event, buildingName)
-	local toast = addon.Toasts:Get(typeToKey[garrisonType])
+	local toast = addon.Toasts:Get("garrison_6_0")
 
 	toast:SetTitle(L["GARRISON_NEW_BUILDING"])
 	toast:SetText(buildingName)
@@ -178,7 +178,7 @@ local function BuildingToast_SetUp(event, buildingName)
 	toast.data.sound_file = C.db.profile.types.garrison_6_0.sfx and 44295 -- SOUNDKIT.UI_GARRISON_TOAST_BUILDING_COMPLETE
 	toast.data.vfx = C.db.profile.types.garrison_6_0.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("garrison_6_0"), C.db.profile.types.garrison_6_0.dnd)
+	toast:Spawn(C.db.profile.types.garrison_6_0.dnd)
 end
 
 local function GARRISON_BUILDING_ACTIVATABLE(buildingName)
