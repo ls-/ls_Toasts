@@ -200,11 +200,6 @@ E:RegisterOptions("archaeology", {
 			type = "toggle",
 			name = L["VFX"],
 		},
-		tooltip = {
-			order = 5,
-			type = "toggle",
-			name = L["TOOLTIPS"],
-		},
 		test = {
 			type = "execute",
 			order = 99,
