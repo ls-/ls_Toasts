@@ -8,7 +8,7 @@ local _G = getfenv(0)
 addon.Skin:Register("elv", {
 	name = "ElvUI",
 	border = {
-		asset = "LS: Toasts Solid",
+		asset = "Solid",
 		size = 1,
 		offset = 12,
 		color = {0, 0, 0},
@@ -45,7 +45,7 @@ addon.Skin:Register("elv", {
 		offset_x = 0,
 	},
 	icon_border = {
-		asset = "LS: Toasts Solid",
+		asset = "Solid",
 		size = 1,
 		offset = 12,
 		color = {0, 0, 0},
@@ -59,7 +59,7 @@ addon.Skin:Register("elv", {
 		spacing = 2,
 	},
 	slots_border = {
-		asset = "LS: Toasts Solid",
+		asset = "Solid",
 		size = 1,
 		offset = 12,
 		color = {0, 0, 0},
