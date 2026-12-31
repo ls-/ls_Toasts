@@ -102,10 +102,7 @@ D.global = {
 
 D.profile = {
 	strata = "DIALOG",
-	skin = "default",
 	font = {
-		-- name = nil,
-		size = 12,
 		slug = false,
 	},
 	colors = {
