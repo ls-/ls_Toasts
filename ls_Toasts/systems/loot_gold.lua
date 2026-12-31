@@ -11,60 +11,53 @@ local tostring = _G.tostring
 -- Mine
 local old
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(GetMoneyString(m_abs(value), true))
+local function formatter(value)
+	return GetMoneyString(m_abs(value), true)
 end
 
 local function Toast_SetUp(event, quantity)
-	local toast, isNew, isQueued = E:GetToast(nil, "event", event)
+	local toast, isNew, isQueued = addon.Toast:Get("loot_gold", nil, "event", event)
 	if isNew then
-		toast.Text.PostSetAnimatedValue = PostSetAnimatedValue
-
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(0.9, 0.75, 0.26)
+			toast:SetBorderColor(0.9, 0.75, 0.26)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(0.9, 0.75, 0.26)
+			toast:SetIconBorderColor(0.9, 0.75, 0.26)
 		end
 
-		local texture = "Interface\\Icons\\INV_Misc_Coin_02"
+		local texture = "Interface/Icons/INV_Misc_Coin_02"
 		if m_abs(quantity) < 100 then
-			texture = "Interface\\Icons\\INV_Misc_Coin_06"
+			texture = "Interface/Icons/INV_Misc_Coin_06"
 		elseif m_abs(quantity) < 10000 then
-			texture = "Interface\\Icons\\INV_Misc_Coin_04"
+			texture = "Interface/Icons/INV_Misc_Coin_04"
 		end
 
-		toast.Title:SetText(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
-		toast.Text:SetAnimatedValue(quantity, true)
-		toast.Icon:SetTexture(texture)
-		toast.IconBorder:Show()
+		toast:SetTitle(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetAnimatedText(quantity, formatter)
+		toast:SetIconTexture(texture)
 
-		toast._data.count = quantity
-		toast._data.event = event
-		toast._data.sound_file = C.db.profile.types.loot_gold.sfx and 865 -- SOUNDKIT.IG_BACKPACK_COIN_OK
-		toast._data.vfx = C.db.profile.types.loot_gold.vfx
+		toast.data.count = quantity
+		toast.data.event = event
+		toast.data.sound_file = C.db.profile.types.loot_gold.sfx and 865 -- SOUNDKIT.IG_BACKPACK_COIN_OK
+		toast.data.vfx = C.db.profile.types.loot_gold.vfx
 
-		toast:Spawn(addon:GetAnchorIDForType("loot_gold"), C.db.profile.types.loot_gold.dnd)
+		toast:Spawn(C.db.profile.types.loot_gold.dnd)
 	else
-		toast._data.count = toast._data.count + quantity
-		if m_abs(toast._data.count) < 100 then
-			toast.Icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_06")
-		elseif m_abs(toast._data.count) < 10000 then
-			toast.Icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_04")
+		toast.data.count = toast.data.count + quantity
+		if m_abs(toast.data.count) < 100 then
+			toast:SetIconTexture("Interface/Icons/INV_Misc_Coin_06")
+		elseif m_abs(toast.data.count) < 10000 then
+			toast:SetIconTexture("Interface/Icons/INV_Misc_Coin_04")
 		else
-			toast.Icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02")
+			toast:SetIconTexture("Interface/Icons/INV_Misc_Coin_02")
 		end
 
-		toast.Title:SetText(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetTitle(toast.data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetAnimatedText(toast.data.count, formatter)
 
-		if isQueued then
-			toast.Text:SetAnimatedValue(toast._data.count, true)
-		else
-			toast.Text:SetAnimatedValue(toast._data.count)
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+		if not isQueued then
+			toast:FadeOut()
 		end
 	end
 end

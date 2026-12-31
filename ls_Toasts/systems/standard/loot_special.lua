@@ -4,7 +4,6 @@ local E, L, C = addon.E, addon.L, addon.C
 -- Lua
 local _G = getfenv(0)
 local m_random = _G.math.random
-local s_lower = _G.string.lower
 
 -- Mine
 local ROLL_TEMPLATE = "%s|A:lootroll-icon-%s:0:0:0:0|a"
@@ -16,11 +15,13 @@ local rollTypes = {
 	[4] = "transmog",
 }
 
+local ILVL_TEMPLATE = "[|cnIQ%d:%d|r] %s"
+
 local function Toast_OnClick(self)
-	if self._data.tooltip_link and IsModifiedClick("DRESSUP") then
-		DressUpLink(self._data.tooltip_link)
-	elseif self._data.item_id then
-		local slot = SearchBagsForItem(self._data.item_id)
+	if self.data.tooltip_link and IsModifiedClick("DRESSUP") then
+		DressUpLink(self.data.tooltip_link)
+	elseif self.data.item_id then
+		local slot = SearchBagsForItem(self.data.item_id)
 		if slot >= 0 then
 			OpenBag(slot)
 		end
@@ -28,23 +29,23 @@ local function Toast_OnClick(self)
 end
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		if self._data.tooltip_link:find("item") then
-			addon.Tooltip:ShowHyperlink(self._data.tooltip_link)
-		elseif self._data.tooltip_link:find("battlepet") then
-			addon.Tooltip:ShowPet(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		if self.data.tooltip_link:find("item") then
+			addon.Tooltip:ShowHyperlink(self.data.tooltip_link)
+		elseif self.data.tooltip_link:find("battlepet") then
+			addon.Tooltip:ShowPet(self.data.tooltip_link)
 		end
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or value)
+local function formatter(value)
+	return value == 1 and "" or value
 end
 
 local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isUpgraded, baseQuality, isLegendary, isAzerite, isCorrupted, rollType, roll)
 	if link then
 		local sanitizedLink, originalLink, _, itemID = E:SanitizeLink(link)
-		local toast, isNew, isQueued = E:GetToast(event, "link", sanitizedLink)
+		local toast, isNew, isQueued = addon.Toast:Get("loot_special", event, "link", sanitizedLink)
 		if isNew then
 			local name, _, quality, _, _, _, _, _, equipLoc, icon, _, classID, subClassID, _, expansionID = C_Item.GetItemInfo(originalLink)
 			local isLegacyEquipment = ((equipLoc and equipLoc ~= "INVTYPE_NON_EQUIP_IGNORE") or (classID == 3 and subClassID == 11))
@@ -61,9 +62,6 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 			local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
 			local title = L["YOU_RECEIVED"]
 			local soundFile = 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-			local bgTexture
-
-			toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
 
 			if lessAwesome then
 				soundFile = 51402 -- SOUNDKIT.UI_RAID_LOOT_TOAST_LESSER_ITEM_WON
@@ -75,25 +73,18 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 				end
 
 				soundFile = 51561 -- SOUNDKIT.UI_WARFORGED_ITEM_LOOT_TOAST
-				bgTexture = "upgrade"
 
-				local upgradeTexture = LOOTUPGRADEFRAME_QUALITY_TEXTURES[quality] or LOOTUPGRADEFRAME_QUALITY_TEXTURES[2]
-
-				for i = 1, 5 do
-					toast["Arrow" .. i]:SetAtlas(upgradeTexture.arrow, true)
-				end
+				toast:SetArrowsTextureByQuality(quality)
 			elseif isLegendary then
 				title = L["ITEM_LEGENDARY"]
 				soundFile = 63971 -- SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
-				bgTexture = "legendary"
 
-				if not toast.Dragon.isHidden then
-					toast.Dragon:Show()
+				if toast:CanShowDragon() then
+					toast:SetDragonShown(true)
 				end
 			elseif isAzerite then
 				title = L["ITEM_AZERITE_EMPOWERED"]
 				soundFile = 118238 -- SOUNDKIT.UI_AZERITE_EMPOWERED_ITEM_LOOT_TOAST
-				bgTexture = "azerite"
 			elseif isCorrupted then
 				title = L["ITEM_CORRUPTED"]
 				soundFile = 147833 -- SOUNDKIT.UI_CORRUPTED_ITEM_LOOT_TOAST
@@ -104,13 +95,8 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 
 				rollType = rollTypes[rollType]
 				if rollType then
-					toast.IconText3:SetFormattedText(ROLL_TEMPLATE, roll, rollType)
-					toast.IconText3BG:Show()
+					toast:SetFormattedTopIconText(ROLL_TEMPLATE, roll, rollType)
 				end
-			end
-
-			if factionGroup then
-				bgTexture = s_lower(factionGroup)
 			end
 
 			if quality >= C.db.profile.colors.threshold then
@@ -119,61 +105,52 @@ local function Toast_SetUp(event, link, quantity, factionGroup, lessAwesome, isU
 				end
 
 				if C.db.profile.colors.border then
-					toast.Border:SetVertexColor(color.r, color.g, color.b)
+					toast:SetBorderColor(color.r, color.g, color.b)
+				end
+
+				if C.db.profile.colors.dragon then
+					toast:SetDragonColor(color.r, color.g, color.b)
 				end
 
 				if C.db.profile.colors.icon_border then
-					toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+					toast:SetIconBorderColor(color.r, color.g, color.b)
 				end
 			end
 
 			if C.db.profile.types.loot_special.ilvl then
 				local iLevel = E:GetItemLevel(originalLink)
-
 				if iLevel > 0 then
-					name = "[" .. color.hex .. iLevel .. "|r] " .. name
+					name = ILVL_TEMPLATE:format(quality or 1, iLevel, name)
 				end
 			end
 
-			if bgTexture then
-				toast:SetBackground(bgTexture)
-			end
+			toast:SetTitle(title)
+			toast:SetText(name)
+			toast:SetIconTexture(icon)
+			toast:SetAnimatedBottomIconText(quantity, formatter)
 
-			toast.Title:SetText(title)
-			toast.Text:SetText(name)
-			toast.Icon:SetTexture(icon)
-			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedValue(quantity, true)
-
-			toast._data.count = quantity
-			toast._data.event = event
-			toast._data.item_id = itemID
-			toast._data.link = sanitizedLink
-			toast._data.show_arrows = isUpgraded
-			toast._data.sound_file = C.db.profile.types.loot_special.sfx and soundFile
-			toast._data.vfx = C.db.profile.types.loot_special.vfx
-			toast._data.tooltip_link = originalLink
+			toast.data.count = quantity
+			toast.data.event = event
+			toast.data.item_id = itemID
+			toast.data.link = sanitizedLink
+			toast.data.show_arrows = isUpgraded
+			toast.data.sound_file = C.db.profile.types.loot_special.sfx and soundFile
+			toast.data.vfx = C.db.profile.types.loot_special.vfx
+			toast.data.tooltip_link = originalLink
 
 			if C.db.profile.types.loot_special.tooltip then
 				toast:HookScript("OnEnter", Toast_OnEnter)
 			end
 
 			toast:HookScript("OnClick", Toast_OnClick)
-			toast:Spawn(addon:GetAnchorIDForType("loot_special"), C.db.profile.types.loot_special.dnd)
+			toast:Spawn(C.db.profile.types.loot_special.dnd)
 		else
-			toast._data.count = toast._data.count + quantity
+			toast.data.count = toast.data.count + quantity
+			toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
-			if isQueued then
-				toast.IconText1:SetAnimatedValue(toast._data.count, true)
-			else
-				toast.IconText1:SetAnimatedValue(toast._data.count)
-
-				toast.IconText2:SetText("+" .. quantity)
-				toast.IconText2.Blink:Stop()
-				toast.IconText2.Blink:Play()
-
-				toast.AnimOut:Stop()
-				toast.AnimOut:Play()
+			if not isQueued then
+				toast:SetMiddleIconText("+" .. quantity)
+				toast:FadeOut()
 			end
 		end
 	end
@@ -284,12 +261,6 @@ local function Test()
 
 	-- legendary, Aman'Thul's Vision
 	_, link = C_Item.GetItemInfo("item:154172::::::::110:64:::1:3571:::")
-	if link then
-		Toast_SetUp("SPECIAL_LOOT_TEST", link, 1, nil, nil, nil, nil, true)
-	end
-
-	-- heirloom, Tattered Dreadmist Mask
-	_, link = C_Item.GetItemInfo("item:122250::::::::70:64:::::::::")
 	if link then
 		Toast_SetUp("SPECIAL_LOOT_TEST", link, 1, nil, nil, nil, nil, true)
 	end

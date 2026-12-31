@@ -6,7 +6,9 @@ local _G = getfenv(0)
 
 -- Mine
 E.CHANGELOG = [[
-- Added 12.1.7 support.
-- Added element and grid snapping in Edit Mode.
-- Updated precise position controls, they should be pixel-perfect now.
+- Completely reworked skins.
+- Added skin designer. Can be found in /LST -> Appearance.
+- Skins are now set per anchor via settings in Edit Mode.
+- Most textures have been redrawn.
+- Removed legacy skins.
 ]]

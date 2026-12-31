@@ -8,11 +8,11 @@ local t_wipe = _G.table.wipe
 
 -- Mine
 local function Toast_OnClick(self)
-	if self._data.source_id then
+	if self.data.source_id then
 		if IsModifiedClick("DRESSUP") then
-			DressUpVisual(self._data.source_id)
+			DressUpVisual(self.data.source_id)
 		elseif C.db.profile.types.transmog.left_click and not InCombatLockdown() then
-			TransmogUtil.OpenCollectionToItem(self._data.source_id)
+			TransmogUtil.OpenCollectionToItem(self.data.source_id)
 		end
 	end
 end
@@ -28,41 +28,38 @@ local function Toast_SetUp(event, sourceID, isAdded, attempt)
 		return attempt < 4 and C_Timer.After(0.25, function() Toast_SetUp(event, sourceID, isAdded, attempt + 1) end)
 	end
 
-	if E:FindToast(event, "visual_id", sourceInfo.itemAppearanceID) then
+	if addon.Toast:Find(event, "visual_id", sourceInfo.itemAppearanceID) then
 		return
 	end
 
-	local toast, isNew, isQueued = E:GetToast(nil, "source_id", sourceID)
+	local toast, isNew, isQueued = addon.Toast:Get("transmog", nil, "source_id", sourceID)
 	if isNew then
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(1, 0.5, 1)
+			toast:SetBorderColor(1, 0.5, 1)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(1, 0.5, 1)
+			toast:SetIconBorderColor(1, 0.5, 1)
 		end
 
-		toast:SetBackground("transmog")
-		toast.Title:SetText(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(sourceInfo.icon)
-		toast.IconBorder:Show()
+		toast:SetTitle(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
+		toast:SetText(name)
+		toast:SetIconTexture(sourceInfo.icon)
 
-		toast._data.event = event
-		toast._data.link = link
-		toast._data.sound_file = C.db.profile.types.transmog.sfx and 187694 -- SOUNDKIT.UI_COSMETIC_ITEM_TOAST_SHOW
-		toast._data.vfx = C.db.profile.types.transmog.vfx
-		toast._data.source_id = sourceID
-		toast._data.visual_id = sourceInfo.itemAppearanceID
+		toast.data.event = event
+		toast.data.link = link
+		toast.data.sound_file = C.db.profile.types.transmog.sfx and 187694 -- SOUNDKIT.UI_COSMETIC_ITEM_TOAST_SHOW
+		toast.data.vfx = C.db.profile.types.transmog.vfx
+		toast.data.source_id = sourceID
+		toast.data.visual_id = sourceInfo.itemAppearanceID
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("transmog"), C.db.profile.types.transmog.dnd)
+		toast:Spawn(C.db.profile.types.transmog.dnd)
 	else
-		toast.Title:SetText(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
+		toast:SetTitle(isAdded and L["TRANSMOG_ADDED"] or L["TRANSMOG_REMOVED_RED"])
 
 		if not isQueued then
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+			toast:FadeOut()
 		end
 	end
 end
@@ -219,7 +216,7 @@ E:RegisterOptions("transmog", {
 			type = "toggle",
 			name = L["HANDLE_LEFT_CLICK"],
 			desc = L["TAINT_WARNING"],
-			image = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew",
+			image = "Interface/DialogFrame/UI-Dialog-Icon-AlertNew",
 		},
 		test = {
 			type = "execute",

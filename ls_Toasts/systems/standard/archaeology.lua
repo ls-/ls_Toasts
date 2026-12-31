@@ -9,26 +9,25 @@ local m_random = _G.math.random
 
 -- Mine
 local function DigsiteToast_SetUp(event, researchFieldID)
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get("archaeology")
 	local raceName, raceTexture = GetArchaeologyRaceInfoByID(researchFieldID)
 
 	if C.db.profile.colors.border then
-		toast.Border:SetVertexColor(0.9, 0.4, 0.1)
+		toast:SetBorderColor(0.9, 0.4, 0.1)
 	end
 
-	toast:SetBackground("archaeology")
-	toast.Title:SetText(L["DIGSITE_COMPLETED"])
-	toast.Text:SetText(raceName)
-	toast.Icon:SetPoint("TOPLEFT", 1, 3)
-	toast.Icon:SetSize(40, 48)
-	toast.Icon:SetTexture(raceTexture)
-	toast.Icon:SetTexCoord(0 / 128, 74 / 128, 0 / 128, 88 / 128)
+	toast:SetTitle(L["DIGSITE_COMPLETED"])
+	toast:SetText(raceName)
+	toast:SetIconOffset(1, 3)
+	toast:SetIconSize(40, 48)
+	toast:SetIconTexture(raceTexture, 0 / 128, 74 / 128, 0 / 128, 88 / 128)
+	toast:SetIconBorderShown(false)
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.archaeology.sfx and 38326 -- SOUNDKIT.UI_DIG_SITE_COMPLETION_TOAST
-	toast._data.vfx = C.db.profile.types.archaeology.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.archaeology.sfx and 38326 -- SOUNDKIT.UI_DIG_SITE_COMPLETION_TOAST
+	toast.data.vfx = C.db.profile.types.archaeology.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
+	toast:Spawn(C.db.profile.types.archaeology.dnd)
 end
 
 local function ARTIFACT_DIGSITE_COMPLETE(researchFieldID)
@@ -62,56 +61,46 @@ local WHITELIST = {
 	[1535] = true, -- Drust Archaeology Fragment
 }
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or FormatLargeNumber(m_abs(value)))
+local function formatter(value)
+	return value == 1 and "" or FormatLargeNumber(m_abs(value))
 end
 
 local function FragmentToast_SetUp(event, link, quantity)
-	local toast, isNew, isQueued = E:GetToast(event, "link", link)
+	local toast, isNew, isQueued = addon.Toast:Get("archaeology", event, "link", link)
 	if isNew then
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then
-			toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
-
 			if C.db.profile.colors.border then
-				toast.Border:SetVertexColor(0.9, 0.4, 0.1)
+				toast:SetBorderColor(0.9, 0.4, 0.1)
 			end
 
 			if C.db.profile.colors.icon_border then
-				toast.IconBorder:SetVertexColor(0.9, 0.4, 0.1)
+				toast:SetIconBorderColor(0.9, 0.4, 0.1)
 			end
 
-			toast.Title:SetText(L["YOU_RECEIVED"])
-			toast.Text:SetText(info.name)
-			toast.Icon:SetTexture(info.iconFileID)
-			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedValue(quantity, true)
+			toast:SetTitle(L["YOU_RECEIVED"])
+			toast:SetText(info.name)
+			toast:SetIconTexture(info.iconFileID)
+			toast:SetAnimatedBottomIconText(quantity, formatter)
 
-			toast._data.count = quantity
-			toast._data.event = event
-			toast._data.link = link
-			toast._data.sound_file = C.db.profile.types.archaeology.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-			toast._data.vfx = C.db.profile.types.archaeology.vfx
-			toast._data.tooltip_link = link
+			toast.data.count = quantity
+			toast.data.event = event
+			toast.data.link = link
+			toast.data.sound_file = C.db.profile.types.archaeology.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
+			toast.data.vfx = C.db.profile.types.archaeology.vfx
+			toast.data.tooltip_link = link
 
-			toast:Spawn(addon:GetAnchorIDForType("archaeology"), C.db.profile.types.archaeology.dnd)
+			toast:Spawn(C.db.profile.types.archaeology.dnd)
 		else
-			toast:Recycle()
+			toast:Release()
 		end
 	else
-		toast._data.count = toast._data.count + quantity
+		toast.data.count = toast.data.count + quantity
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
-		if isQueued then
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast.IconText1:SetAnimatedValue(toast._data.count)
-
-			toast.IconText2:SetText("+" .. quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+		if not isQueued then
+			toast:SetMiddleIconText("+" .. quantity)
+			toast:FadeOut()
 		end
 	end
 end
@@ -209,11 +198,6 @@ E:RegisterOptions("archaeology", {
 			order = 4,
 			type = "toggle",
 			name = L["VFX"],
-		},
-		tooltip = {
-			order = 5,
-			type = "toggle",
-			name = L["TOOLTIPS"],
 		},
 		test = {
 			type = "execute",

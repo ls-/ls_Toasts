@@ -117,5 +117,17 @@ function P:Modernize(data, name, key)
 
 			data.version = 12010501
 		end
+
+		-- ->120107.02
+		if data.version < 12010702 then
+			data.skin = nil
+
+			if data.font then
+				data.font.name = nil
+				data.font.size = nil
+			end
+
+			data.version = 12010702
+		end
 	end
 end

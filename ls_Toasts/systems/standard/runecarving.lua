@@ -6,27 +6,27 @@ local _G = getfenv(0)
 
 -- Mine
 local function Toast_OnClick(self)
-	if self._data.runecarving_id and not InCombatLockdown() then
+	if self.data.runecarving_id and not InCombatLockdown() then
 		if not EncounterJournal then
 			EncounterJournal_LoadUI()
 		end
 
 		if EncounterJournal then
-			EncounterJournal_OpenToPowerID(self._data.runecarving_id)
+			EncounterJournal_OpenToPowerID(self.data.runecarving_id)
 		end
 	end
 end
 
 local function Toast_OnEnter(self)
-	if self._data.runecarving_id then
-		addon.Tooltip:ShowRuneforgePower(self._data.runecarving_id)
+	if self.data.runecarving_id then
+		addon.Tooltip:ShowRuneforgePower(self.data.runecarving_id)
 	end
 end
 
 local function Toast_SetUp(event, powerID)
 	local info = C_LegendaryCrafting.GetRuneforgePowerInfo(powerID)
 	if info and info.name ~= "" then
-		local toast = E:GetToast()
+		local toast = addon.Toast:Get("runecarving")
 		local name = info.name
 		local color = ITEM_QUALITY_COLORS[5]
 
@@ -35,29 +35,28 @@ local function Toast_SetUp(event, powerID)
 		end
 
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
+			toast:SetBorderColor(color.r, color.g, color.b)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+			toast:SetIconBorderColor(color.r, color.g, color.b)
 		end
 
-		toast.Title:SetText(L["YOU_RECEIVED"])
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(info.iconFileID)
-		toast.IconBorder:Show()
+		toast:SetTitle(L["YOU_RECEIVED"])
+		toast:SetText(name)
+		toast:SetIconTexture(info.iconFileID)
 
-		toast._data.event = event
-		toast._data.runecarving_id = powerID
-		toast._data.sound_file = C.db.profile.types.runecarving.sfx and 166314 -- SOUNDKIT.UI_RUNECARVING_OPEN_MAIN_WINDOW
-		toast._data.vfx = C.db.profile.types.runecarving.vfx
+		toast.data.event = event
+		toast.data.runecarving_id = powerID
+		toast.data.sound_file = C.db.profile.types.runecarving.sfx and 166314 -- SOUNDKIT.UI_RUNECARVING_OPEN_MAIN_WINDOW
+		toast.data.vfx = C.db.profile.types.runecarving.vfx
 
 		if C.db.profile.types.runecarving.tooltip then
 			toast:HookScript("OnEnter", Toast_OnEnter)
 		end
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("runecarving"), C.db.profile.types.runecarving.dnd)
+		toast:Spawn(C.db.profile.types.runecarving.dnd)
 	end
 end
 

@@ -65,10 +65,10 @@ local function delayedUpdatePatterns()
 end
 
 local function Toast_OnClick(self)
-	if self._data.link and IsModifiedClick("DRESSUP") then
-		DressUpItemLink(self._data.link)
-	elseif self._data.item_id then
-		local slot = SearchBagsForItem(self._data.item_id)
+	if self.data.link and IsModifiedClick("DRESSUP") then
+		DressUpItemLink(self.data.link)
+	elseif self.data.item_id then
+		local slot = SearchBagsForItem(self.data.item_id)
 		if slot >= 0 then
 			OpenBag(slot)
 		end
@@ -76,14 +76,14 @@ local function Toast_OnClick(self)
 end
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		GameTooltip:SetHyperlink(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		GameTooltip:SetHyperlink(self.data.tooltip_link)
 		GameTooltip:Show()
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or value)
+local function formatter(value)
+	return value == 1 and "" or value
 end
 
 local MAT_SUBCLASS_IDS = {
@@ -98,7 +98,7 @@ local MAT_SUBCLASS_IDS = {
 	[12] = true, -- Enchanting
 }
 
-local ROLL_TEMPLATE = "%s|A:lootroll-icon-%s:0:0:0:0|a"
+local ROLL_TEMPLATE = "%s|A:lootroll-icon-%s:0:0:0:0|a "
 
 local rollTypes = {
 	[1] = "need",
@@ -107,18 +107,21 @@ local rollTypes = {
 	[4] = "transmog",
 }
 
+local QUEST_ICON = "|TInterface/AddOns/ls_Toasts/assets/icon-quest.png:0:0|t "
+local ILVL_TEMPLATE = "[|cnIQ%d:%d|r] %s"
+
 local function Toast_SetUp(event, link, quantity, rollType, roll)
 	local sanitizedLink, originalLink, _, itemID = E:SanitizeLink(link)
 	local toast, isNew, isQueued
 
 	-- Check if there's a toast for this item from another event
-	toast, isQueued = E:FindToast(nil, "item_id", itemID)
+	toast, isQueued = addon.Toast:Find(nil, "item_id", itemID)
 	if toast then
-		if toast._data.event ~= event then
+		if toast.data.event ~= event then
 			return
 		end
 	else
-		toast, isNew, isQueued = E:GetToast(event, "link", sanitizedLink)
+		toast, isNew, isQueued = addon.Toast:Get("loot_item", event, "link", sanitizedLink)
 	end
 
 	if isNew then
@@ -144,38 +147,44 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 		local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
 		local title = L["YOU_RECEIVED"]
 		local soundFile = 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-
-		toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
-
-		if C.db.profile.colors.name then
-			name = color.hex .. name .. "|r"
-		end
-
-		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
-		end
-
-		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
-		end
-
-		if C.db.profile.types.loot_item.ilvl then
-			local iLevel = E:GetItemLevel(originalLink)
-
-			if iLevel > 0 then
-				name = "[" .. color.hex .. iLevel .. "|r] " .. name
-			end
-		end
+		local iconText3 = ""
 
 		if quality == 5 then
 			title = L["ITEM_LEGENDARY"]
 			soundFile = 63971 -- SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
 
-			toast:SetBackground("legendary")
-
-			if not toast.Dragon.isHidden then
-				toast.Dragon:Show()
+			if toast:CanShowDragon() then
+				toast:SetDragonShown(true)
 			end
+		end
+
+		if quality >= C.db.profile.colors.threshold then
+			if C.db.profile.colors.name then
+				name = color.hex .. name .. "|r"
+			end
+
+			if C.db.profile.colors.border then
+				toast:SetBorderColor(color.r, color.g, color.b)
+			end
+
+			if C.db.profile.colors.dragon then
+				toast:SetDragonColor(color.r, color.g, color.b)
+			end
+
+			if C.db.profile.colors.icon_border then
+				toast:SetIconBorderColor(color.r, color.g, color.b)
+			end
+		end
+
+		if C.db.profile.types.loot_item.ilvl then
+			local iLevel = E:GetItemLevel(originalLink)
+			if iLevel > 0 then
+				name = ILVL_TEMPLATE:format(quality or 1, iLevel, name)
+			end
+		end
+
+		if isQuestItem then
+			iconText3 = iconText3 .. QUEST_ICON
 		end
 
 		if rollType then
@@ -183,49 +192,37 @@ local function Toast_SetUp(event, link, quantity, rollType, roll)
 
 			rollType = rollTypes[rollType]
 			if rollType then
-				toast.IconText3:SetFormattedText(ROLL_TEMPLATE, roll, rollType)
-				toast.IconText3BG:Show()
+				iconText3 = iconText3 .. ROLL_TEMPLATE:format(roll, rollType)
 			end
 		end
 
-		if not toast.IconHL.isHidden then
-			toast.IconHL:SetShown(isQuestItem)
-		end
+		toast:SetTitle(title)
+		toast:SetText(name)
+		toast:SetIconTexture(icon)
+		toast:SetAnimatedBottomIconText(quantity, formatter)
+		toast:SetTopIconText(iconText3)
 
-		toast.Title:SetText(title)
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(icon)
-		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedValue(quantity, true)
-
-		toast._data.count = quantity
-		toast._data.event = event
-		toast._data.item_id = itemID
-		toast._data.link = sanitizedLink
-		toast._data.sound_file = C.db.profile.types.loot_item.sfx and soundFile
-		toast._data.vfx = C.db.profile.types.loot_item.vfx
-		toast._data.tooltip_link = originalLink
+		toast.data.count = quantity
+		toast.data.event = event
+		toast.data.item_id = itemID
+		toast.data.link = sanitizedLink
+		toast.data.sound_file = C.db.profile.types.loot_item.sfx and soundFile
+		toast.data.vfx = C.db.profile.types.loot_item.vfx
+		toast.data.tooltip_link = originalLink
 
 		if C.db.profile.types.loot_item.tooltip then
 			toast:HookScript("OnEnter", Toast_OnEnter)
 		end
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("loot_item"), C.db.profile.types.loot_item.dnd)
+		toast:Spawn(C.db.profile.types.loot_item.dnd)
 	else
-		if isQueued then
-			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedValue(toast._data.count)
+		toast.data.count = toast.data.count + quantity
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
-			toast.IconText2:SetText("+" .. quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+		if not isQueued then
+			toast:SetMiddleIconText("+" .. quantity)
+			toast:FadeOut()
 		end
 	end
 end

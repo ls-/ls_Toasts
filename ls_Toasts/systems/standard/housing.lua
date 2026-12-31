@@ -6,18 +6,17 @@ local _G = getfenv(0)
 
 -- Mine
 local function TaskToast_SetUp(event, taskName)
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get("housing")
 
-	toast.Title:SetText(L["HOUSING_ENDEAVOR_COMPLETED"])
-	toast.Text:SetText(taskName)
-	toast.Icon:SetTexture("Interface\\ICONS\\UI_Homestone-64")
-	toast.IconBorder:Show()
+	toast:SetTitle(L["HOUSING_ENDEAVOR_COMPLETED"])
+	toast:SetText(taskName)
+	toast:SetIconTexture("Interface/ICONS/UI_Homestone-64")
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.housing.sfx and 333048 -- SOUNDKIT.HOUSING_ENDEAVORS_TASK_COMPLETE_TOAST
-	toast._data.vfx = C.db.profile.types.housing.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.housing.sfx and 333048 -- SOUNDKIT.HOUSING_ENDEAVORS_TASK_COMPLETE_TOAST
+	toast.data.vfx = C.db.profile.types.housing.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("housing"), C.db.profile.types.housing.dnd)
+	toast:Spawn(C.db.profile.types.housing.dnd)
 end
 
 local function INITIATIVE_TASK_COMPLETED(...)
@@ -25,8 +24,8 @@ local function INITIATIVE_TASK_COMPLETED(...)
 end
 
 local function ItemToast_OnClick(self)
-	if self._data.decor_id and IsModifiedClick("DRESSUP") then
-		HousingFramesUtil.PreviewHousingDecorID(self._data.decor_id)
+	if self.data.decor_id and IsModifiedClick("DRESSUP") then
+		HousingFramesUtil.PreviewHousingDecorID(self.data.decor_id)
 	end
 end
 
@@ -38,26 +37,26 @@ local houseItemTitles = {
 };
 
 local houseItemIcons = {
-	[Enum.HousingItemToastType.Customization] = "Interface\\Housing\\INV_12PH_GenericCustomization",
-	[Enum.HousingItemToastType.Fixture] = "Interface\\Housing\\INV_12PH_GenericFixture",
-	[Enum.HousingItemToastType.Room] = "Interface\\Housing\\INV_12PH_GenericRoom",
+	[Enum.HousingItemToastType.Customization] = "Interface/Housing/INV_12PH_GenericCustomization",
+	[Enum.HousingItemToastType.Fixture] = "Interface/Housing/INV_12PH_GenericFixture",
+	[Enum.HousingItemToastType.Room] = "Interface/Housing/INV_12PH_GenericRoom",
 }
 
 local function ItemToast_SetUp(event, itemType, itemName, itemIcon, decorID)
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get("housing")
 
-	toast.Title:SetText(houseItemTitles[itemType])
-	toast.Text:SetText(itemName)
-	toast.Icon:SetTexture(itemIcon or houseItemIcons[itemType])
-	toast.IconBorder:SetShown(not decorID)
+	toast:SetTitle(houseItemTitles[itemType])
+	toast:SetText(itemName)
+	toast:SetIconTexture(itemIcon or houseItemIcons[itemType])
+	toast:SetIconBorderShown(not decorID)
 
-	toast._data.event = event
-	toast._data.decor_id = decorID
-	toast._data.sound_file = C.db.profile.types.housing.sfx and 317872 -- SOUNDKIT.HOUSING_ITEM_ACQUIRED
-	toast._data.vfx = C.db.profile.types.housing.vfx
+	toast.data.event = event
+	toast.data.decor_id = decorID
+	toast.data.sound_file = C.db.profile.types.housing.sfx and 317872 -- SOUNDKIT.HOUSING_ITEM_ACQUIRED
+	toast.data.vfx = C.db.profile.types.housing.vfx
 
 	toast:HookScript("OnClick", ItemToast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("housing"), C.db.profile.types.housing.dnd)
+	toast:Spawn(C.db.profile.types.housing.dnd)
 end
 
 local function NEW_HOUSING_ITEM_ACQUIRED(itemType, ...)

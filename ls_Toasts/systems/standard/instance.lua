@@ -5,103 +5,58 @@ local E, L, C = addon.E, addon.L, addon.C
 local _G = getfenv(0)
 
 -- Mine
-local function Slot_OnEnter(self)
-	if self._data.type then
-		if self._data.type == "item" then
-			addon.Tooltip:ShowHyperlink(self._data.link)
-		elseif self._data.type == "xp" then
-			addon.Tooltip:ShowCommonReceivedTooltip(L["XP_FORMAT"]:format(self._data.count))
-		elseif self._data.type == "money" then
-			addon.Tooltip:ShowCommonReceivedTooltip(GetMoneyString(self._data.count, true))
-		end
-	end
-end
-
 local function Toast_SetUp(event, name, subTypeID, textureFile, moneyReward, xpReward, numItemRewards, isScenario, isScenarioBonusComplete)
-	local toast = E:GetToast()
-	local usedSlots = 0
-	local soundFile
+	local toast = addon.Toast:Get("instance")
+	local title = L["DUNGEON_COMPLETED"]
+	local soundFile = 17316 -- SOUNDKIT.LFG_REWARDS
 
 	if moneyReward and moneyReward > 0 then
-		usedSlots = usedSlots + 1
-
-		local slot = toast["Slot" .. usedSlots]
-		if slot then
-			slot.Icon:SetTexture("Interface\\Icons\\inv_misc_coin_02")
-
-			slot._data.type = "money"
-			slot._data.count = moneyReward
-
-			slot:HookScript("OnEnter", Slot_OnEnter)
-			slot:Show()
+		local texture = "Interface/Icons/INV_Misc_Coin_02"
+		if moneyReward < 100 then
+			texture = "Interface/Icons/INV_Misc_Coin_06"
+		elseif moneyReward < 10000 then
+			texture = "Interface/Icons/INV_Misc_Coin_04"
 		end
+
+		toast:AddSlot("money", texture, moneyReward)
 	end
 
 	if xpReward and xpReward > 0 and not IsXPUserDisabled() and not GameRulesUtil.IsPlayerAtEffectiveMaxLevel() then
-		usedSlots = usedSlots + 1
-
-		local slot = toast["Slot" .. usedSlots]
-		if slot then
-			slot.Icon:SetTexture("Interface\\Icons\\xp_icon")
-
-			slot._data.type = "xp"
-			slot._data.count = xpReward
-
-			slot:HookScript("OnEnter", Slot_OnEnter)
-			slot:Show()
-		end
+		toast:AddSlot("xp", "Interface/Icons/xp_icon", xpReward)
 	end
 
 	for i = 1, numItemRewards or 0 do
 		local link = GetLFGCompletionRewardItemLink(i)
 		if link then
-			usedSlots = usedSlots + 1
+			local _, _, _, _, texture = C_Item.GetItemInfoInstant(link)
+			texture = texture or "Interface/Icons/INV_Box_02"
 
-			local slot = toast["Slot" .. usedSlots]
-			if slot then
-				local texture = GetLFGCompletionRewardItem(i)
-				texture = texture or "Interface\\Icons\\INV_Box_02"
-
-				slot.Icon:SetTexture(texture)
-
-				slot._data.type = "item"
-				slot._data.link = link
-
-				slot:HookScript("OnEnter", Slot_OnEnter)
-				slot:Show()
-			end
+			toast:AddSlot("item", texture, 1, link)
 		end
 	end
 
 	if isScenario then
-		if isScenarioBonusComplete and not toast.Bonus.isHidden then
-			toast.Bonus:Show()
-		end
-
-		toast.Title:SetText(L["SCENARIO_COMPLETED"])
-
+		title = L["SCENARIO_COMPLETED"]
 		soundFile = 31754 -- SOUNDKIT.UI_SCENARIO_ENDING
-	else
-		if subTypeID == LFG_SUBTYPEID_HEROIC and not toast.Skull.isHidden then
-			toast.Skull:Show()
+
+		if isScenarioBonusComplete then
+			toast:SetTopIconText("|A:recipetoast-icon-star:0:0:0:0|a")
 		end
-
-		toast.Title:SetText(L["DUNGEON_COMPLETED"])
-
-		soundFile = 17316 -- SOUNDKIT.LFG_REWARDS
+	else
+		if subTypeID == LFG_SUBTYPEID_HEROIC then
+			toast:SetTopIconText("|A:ui-hud-minimap-guildbanner-heroic-large:0:0:0:0|a")
+		end
 	end
 
-	toast:SetBackground("dungeon")
-	toast.Text:SetText(name)
-	toast.Icon:SetTexture(textureFile or "Interface\\LFGFrame\\LFGIcon-Dungeon")
-	toast.IconBorder:Show()
+	toast:SetTitle(title)
+	toast:SetText(name)
+	toast:SetIconTexture(textureFile or "Interface/LFGFrame/LFGIcon-Dungeon")
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.instance.sfx and soundFile
-	toast._data.vfx = C.db.profile.types.instance.vfx
-	toast._data.used_slots = usedSlots
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.instance.sfx and soundFile
+	toast.data.vfx = C.db.profile.types.instance.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("instance"), C.db.profile.types.instance.dnd)
+	toast:Spawn(C.db.profile.types.instance.dnd)
 end
 
 local function LFG_COMPLETION_REWARD()
@@ -131,16 +86,18 @@ local function Disable()
 end
 
 local function Test()
-	-- dungeon, Wailing Caverns
-	local name, _, subTypeID = GetLFGDungeonInfo(1)
+	-- heroic, Well of Eternity
+	local name, _, subTypeID = GetLFGDungeonInfo(437)
+	local data = C_LFGInfo.GetDungeonInfo(437)
 	if name then
-		Toast_SetUp("INSTANCE_TEST", name, subTypeID, nil, 123456, 123456, 0)
+		Toast_SetUp("INSTANCE_TEST", name, subTypeID, data.iconID, 123456, 123456, 0)
 	end
 
 	-- scenario, Crypt of Forgotten Kings
 	name, _, subTypeID = GetLFGDungeonInfo(504)
+	data = C_LFGInfo.GetDungeonInfo(504)
 	if name then
-		Toast_SetUp("INSTANCE_TEST", name, subTypeID, nil, 123456, 123456, 0, true, true)
+		Toast_SetUp("INSTANCE_TEST", name, subTypeID, data.iconID, 123456, 123456, 0, true, true)
 	end
 end
 

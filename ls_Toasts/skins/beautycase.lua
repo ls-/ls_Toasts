@@ -4,71 +4,47 @@ local E, C = addon.E, addon.C
 -- Lua
 local _G = getfenv(0)
 
-E:RegisterSkin("beautycase", {
+-- Mine
+addon.Skin:Register("beautycase", {
 	name = "Beautycase",
-	leaves = {
-		points = {
-			{x = -4, y = 18}, -- topleft
-			{x = 12, y = 12}, -- topright
-			{y = -14}, -- bottomright
-		},
-	},
 	border = {
-		offset = -4,
-		texture = "Interface\\AddOns\\ls_Toasts\\assets\\toast-border-beautycase",
-	},
-})
-
-E:RegisterSkin("beautycase-no-art", {
-	name = "Beautycase (No Artwork)",
-	template = "beautycase",
-	text_bg = {
-		hidden = true,
+		asset = "LS: Toasts Beautycase",
+		offset = 8,
 	},
 	leaves = {
-		hidden = true,
+		{
+			point = {
+				y = 4,
+			},
+		},
+		{
+			point = {
+				x = 4,
+				y = 4,
+			},
+		},
+		{
+			point = {
+				y = -4,
+			},
+		},
 	},
 	dragon = {
-		hidden = true,
+		offset_x = 3,
 	},
-	icon_highlight = {
-		hidden = true,
+	icon_border = {
+		asset = "LS: Toasts Beautycase",
+		size = 6,
+		offset = 10,
 	},
-	bg = {
-		default = {
-			texture = {0.06, 0.06, 0.06, 0.8},
+	slots = {
+		point = {
+			y = 6,
 		},
 	},
-})
-
-E:RegisterSkin("beautycase-legacy", {
-	name = "Beautycase (Legacy)",
-	template = "default-legacy",
-	leaves = {
-		points = {
-			{x = -4, y = 18}, -- topleft
-			{x = 12, y = 12}, -- topright
-			{y = -14}, -- bottomright
-		},
-	},
-	border = {
-		offset = -4,
-		texture = "Interface\\AddOns\\ls_Toasts\\assets\\toast-border-beautycase",
-	},
-})
-
-E:RegisterSkin("beautycase-twotone", {
-	name = "Beautycase (Two Tone)",
-	template = "beautycase",
-	title = {
-		color = {0.15, 0.15, 0.15},
-	},
-	text_bg = {
-		hidden = true,
-	},
-	bg = {
-		default = {
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\toast-bg-default-as",
-		},
+	slots_border = {
+		asset = "LS: Toasts Beautycase",
+		size = 6,
+		offset = 10,
 	},
 })

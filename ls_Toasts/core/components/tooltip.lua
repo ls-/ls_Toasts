@@ -107,7 +107,12 @@ function addon.Tooltip:ShowRuneforgePower(powerID)
 		end
 
 		if info.specName then
-			r, g, b = info.matchesSpec and NORMAL_FONT_COLOR:GetRGB() or RED_FONT_COLOR:GetRGB()
+			if info.matchesSpec then
+				r, g, b = NORMAL_FONT_COLOR:GetRGB()
+			else
+				r, g, b = RED_FONT_COLOR:GetRGB()
+			end
+
 			GameTooltip:AddLine(L["RUNECARVING_SPEC_FORMAT"]:format(info.specName), r, g, b, true)
 		end
 	end

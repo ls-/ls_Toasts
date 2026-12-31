@@ -25,81 +25,71 @@ local BLACKLIST = {
 local MULT = {}
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		addon.Tooltip:ShowHyperlink(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		addon.Tooltip:ShowHyperlink(self.data.tooltip_link)
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or FormatLargeNumber(m_abs(value)))
+local function formatter(value)
+	return value == 1 and "" or FormatLargeNumber(m_abs(value))
 end
 
 local function Toast_SetUp(event, id, quantity)
 	local link = "currency:" .. id
-	local toast, isNew, isQueued = E:GetToast(event, "link", link)
+	local toast, isNew, isQueued = addon.Toast:Get("loot_currency", event, "link", link)
 	if isNew then
 		if C.db.profile.types.loot_currency.filters[id] and m_abs(quantity) < C.db.profile.types.loot_currency.filters[id] then
-			toast:Recycle()
+			toast:Release()
 
 			return
 		end
 
 		local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
 		if info then
-			local color = ITEM_QUALITY_COLORS[info.quality] or ITEM_QUALITY_COLORS[1]
-
-			toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
-
 			if info.quality >= C.db.profile.colors.threshold then
+				local color = ITEM_QUALITY_COLORS[info.quality] or ITEM_QUALITY_COLORS[1]
+
 				if C.db.profile.colors.name then
-					toast.Text:SetTextColor(color.r, color.g, color.b)
+					toast:SetTextColor(color.r, color.g, color.b)
 				end
 
 				if C.db.profile.colors.border then
-					toast.Border:SetVertexColor(color.r, color.g, color.b)
+					toast:SetBorderColor(color.r, color.g, color.b)
 				end
 
 				if C.db.profile.colors.icon_border then
-					toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+					toast:SetIconBorderColor(color.r, color.g, color.b)
 				end
 			end
 
-			toast.Title:SetText(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
-			toast.Text:SetText(info.name)
-			toast.Icon:SetTexture(info.iconFileID)
-			toast.IconBorder:Show()
-			toast.IconText1:SetAnimatedValue(quantity, true)
+			toast:SetTitle(quantity > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+			toast:SetText(info.name)
+			toast:SetIconTexture(info.iconFileID)
+			toast:SetAnimatedBottomIconText(quantity, formatter)
 
-			toast._data.count = quantity
-			toast._data.event = event
-			toast._data.link = link
-			toast._data.sound_file = C.db.profile.types.loot_currency.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
-			toast._data.vfx = C.db.profile.types.loot_currency.vfx
-			toast._data.tooltip_link = link
+			toast.data.count = quantity
+			toast.data.event = event
+			toast.data.link = link
+			toast.data.sound_file = C.db.profile.types.loot_currency.sfx and 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
+			toast.data.vfx = C.db.profile.types.loot_currency.vfx
+			toast.data.tooltip_link = link
 
 			if C.db.profile.types.loot_currency.tooltip then
 				toast:HookScript("OnEnter", Toast_OnEnter)
 			end
 
-			toast:Spawn(addon:GetAnchorIDForType("loot_currency"), C.db.profile.types.loot_currency.dnd)
+			toast:Spawn(C.db.profile.types.loot_currency.dnd)
 		else
-			toast:Recycle()
+			toast:Release()
 		end
 	else
-		toast._data.count = toast._data.count + quantity
-		toast.Title:SetText(toast._data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast.data.count = toast.data.count + quantity
+		toast:SetTitle(toast.data.count > 0 and L["YOU_RECEIVED"] or L["YOU_LOST_RED"])
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
-		if isQueued then
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast.IconText1:SetAnimatedValue(toast._data.count)
-
-			toast.IconText2:SetText(quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+		if not isQueued then
+			toast:SetMiddleIconText(quantity)
+			toast:FadeOut()
 		end
 	end
 end

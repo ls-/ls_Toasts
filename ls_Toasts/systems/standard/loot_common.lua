@@ -67,10 +67,10 @@ local function delayedUpdatePatterns()
 end
 
 local function Toast_OnClick(self)
-	if self._data.tooltip_link and IsModifiedClick("DRESSUP") then
-		DressUpLink(self._data.tooltip_link)
-	elseif self._data.item_id then
-		local slot = SearchBagsForItem(self._data.item_id)
+	if self.data.tooltip_link and IsModifiedClick("DRESSUP") then
+		DressUpLink(self.data.tooltip_link)
+	elseif self.data.item_id then
+		local slot = SearchBagsForItem(self.data.item_id)
 		if slot >= 0 then
 			OpenBag(slot)
 		end
@@ -78,31 +78,34 @@ local function Toast_OnClick(self)
 end
 
 local function Toast_OnEnter(self)
-	if self._data.tooltip_link then
-		if self._data.tooltip_link:find("item") then
-			addon.Tooltip:ShowHyperlink(self._data.tooltip_link)
-		elseif self._data.tooltip_link:find("battlepet") then
-			addon.Tooltip:ShowPet(self._data.tooltip_link)
+	if self.data.tooltip_link then
+		if self.data.tooltip_link:find("item") then
+			addon.Tooltip:ShowHyperlink(self.data.tooltip_link)
+		elseif self.data.tooltip_link:find("battlepet") then
+			addon.Tooltip:ShowPet(self.data.tooltip_link)
 		end
 	end
 end
 
-local function PostSetAnimatedValue(self, value)
-	self:SetText(value == 1 and "" or value)
+local function formatter(value)
+	return value == 1 and "" or value
 end
+
+local QUEST_ICON = "|TInterface/AddOns/ls_Toasts/assets/icon-quest.png:0:0|t "
+local ILVL_TEMPLATE = "[|cnIQ%d:%d|r] %s"
 
 local function Toast_SetUp(event, link, quantity)
 	local sanitizedLink, originalLink, linkType, itemID = E:SanitizeLink(link)
 	local toast, isNew, isQueued
 
 	-- Check if there's a toast for this item from another event
-	toast, isQueued = E:FindToast(nil, "item_id", itemID)
+	toast, isQueued = addon.Toast:Find(nil, "item_id", itemID)
 	if toast then
-		if toast._data.event ~= event then
+		if toast.data.event ~= event then
 			return
 		end
 	else
-		toast, isNew, isQueued = E:GetToast(event, "link", sanitizedLink)
+		toast, isNew, isQueued = addon.Toast:Get("loot_common", event, "link", sanitizedLink)
 	end
 
 	if isNew then
@@ -138,8 +141,16 @@ local function Toast_SetUp(event, link, quantity)
 		local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
 		local title = L["YOU_RECEIVED"]
 		local soundFile = 31578 -- SOUNDKIT.UI_EPICLOOT_TOAST
+		local iconText3 = ""
 
-		toast.IconText1.PostSetAnimatedValue = PostSetAnimatedValue
+		if quality == 5 then
+			title = L["ITEM_LEGENDARY"]
+			soundFile = 63971 -- SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
+
+			if toast:CanShowDragon() then
+				toast:SetDragonShown(true)
+			end
+		end
 
 		if quality >= C.db.profile.colors.threshold then
 			if C.db.profile.colors.name then
@@ -147,35 +158,27 @@ local function Toast_SetUp(event, link, quantity)
 			end
 
 			if C.db.profile.colors.border then
-				toast.Border:SetVertexColor(color.r, color.g, color.b)
+				toast:SetBorderColor(color.r, color.g, color.b)
+			end
+
+			if C.db.profile.colors.dragon then
+				toast:SetDragonColor(color.r, color.g, color.b)
 			end
 
 			if C.db.profile.colors.icon_border then
-				toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+				toast:SetIconBorderColor(color.r, color.g, color.b)
 			end
 		end
 
 		if C.db.profile.types.loot_common.ilvl then
 			local iLevel = E:GetItemLevel(originalLink)
-
 			if iLevel > 0 then
-				name = "[" .. color.hex .. iLevel .. "|r] " .. name
+				name = ILVL_TEMPLATE:format(quality or 1, iLevel, name)
 			end
 		end
 
-		if quality == 5 then
-			title = L["ITEM_LEGENDARY"]
-			soundFile = 63971 -- SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
-
-			toast:SetBackground("legendary")
-
-			if not toast.Dragon.isHidden then
-				toast.Dragon:Show()
-			end
-		end
-
-		if not toast.IconHL.isHidden then
-			toast.IconHL:SetShown(isQuestItem)
+		if isQuestItem then
+			iconText3 = iconText3 .. QUEST_ICON
 		end
 
 		local reagentQuality = C_TradeSkillUI.GetItemReagentQualityInfo(originalLink)
@@ -186,45 +189,37 @@ local function Toast_SetUp(event, link, quantity)
 		if reagentQuality and reagentQuality.iconInventory then
 			reagentQuality = CreateAtlasMarkupWithAtlasSize(reagentQuality.iconInventory)
 			if reagentQuality then
-				toast.IconText3:SetText(reagentQuality)
-				toast.IconText3BG:Show()
+				iconText3 = iconText3 .. reagentQuality
 			end
 		end
 
-		toast.Title:SetText(title)
-		toast.Text:SetText(name)
-		toast.Icon:SetTexture(icon)
-		toast.IconBorder:Show()
-		toast.IconText1:SetAnimatedValue(quantity, true)
+		toast:SetTitle(title)
+		toast:SetText(name)
+		toast:SetIconTexture(icon)
+		toast:SetAnimatedBottomIconText(quantity, formatter)
+		toast:SetTopIconText(iconText3)
 
-		toast._data.count = quantity
-		toast._data.event = event
-		toast._data.item_id = itemID
-		toast._data.link = sanitizedLink
-		toast._data.sound_file = C.db.profile.types.loot_common.sfx and soundFile
-		toast._data.vfx = C.db.profile.types.loot_common.vfx
-		toast._data.tooltip_link = originalLink
+		toast.data.count = quantity
+		toast.data.event = event
+		toast.data.item_id = itemID
+		toast.data.link = sanitizedLink
+		toast.data.sound_file = C.db.profile.types.loot_common.sfx and soundFile
+		toast.data.vfx = C.db.profile.types.loot_common.vfx
+		toast.data.tooltip_link = originalLink
 
 		if C.db.profile.types.loot_common.tooltip then
 			toast:HookScript("OnEnter", Toast_OnEnter)
 		end
 
 		toast:HookScript("OnClick", Toast_OnClick)
-		toast:Spawn(addon:GetAnchorIDForType("loot_common"), C.db.profile.types.loot_common.dnd)
+		toast:Spawn(C.db.profile.types.loot_common.dnd)
 	else
-		if isQueued then
-			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedValue(toast._data.count, true)
-		else
-			toast._data.count = toast._data.count + quantity
-			toast.IconText1:SetAnimatedValue(toast._data.count)
+		toast.data.count = toast.data.count + quantity
+		toast:SetAnimatedBottomIconText(toast.data.count, formatter)
 
-			toast.IconText2:SetText("+" .. quantity)
-			toast.IconText2.Blink:Stop()
-			toast.IconText2.Blink:Play()
-
-			toast.AnimOut:Stop()
-			toast.AnimOut:Play()
+		if not isQueued then
+			toast:SetMiddleIconText("+" .. quantity)
+			toast:FadeOut()
 		end
 	end
 end
@@ -395,6 +390,12 @@ local function Test()
 		Toast_SetUp("COMMON_LOOT_TEST", link, m_random(9, 99))
 	end
 
+	-- common, quest, Dark Iron Residue
+	_, link = C_Item.GetItemInfo(18945)
+	if link then
+		Toast_SetUp("COMMON_LOOT_TEST", link, 1)
+	end
+
 	-- item, Hochenblume, Rank 3 (pre-Midnight)
 	_, link = C_Item.GetItemInfo(191462)
 	if link then
@@ -405,6 +406,12 @@ local function Test()
 	_, link = C_Item.GetItemInfo(236767)
 	if link then
 		Toast_SetUp("COMMON_LOOT_TEST", link, m_random(9, 99))
+	end
+
+	-- heirloom, Tattered Dreadmist Mask
+	_, link = C_Item.GetItemInfo("item:122250::::::::70:64:::::::::")
+	if link then
+		Toast_SetUp("COMMON_LOOT_TEST", link, 1)
 	end
 
 	-- relic, Apocron's Energy Core

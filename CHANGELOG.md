@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Version 120107.02
+
+- Completely reworked skins.
+- Added skin designer. Can be found in /LST -> Appearance.
+- Skins are now set per anchor via settings in Edit Mode.
+- Most textures have been redrawn.
+- Removed legacy skins.
+
 ## Version 120107.01
 
 - Added 12.1.7 support.

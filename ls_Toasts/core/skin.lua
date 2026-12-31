@@ -1,26 +1,32 @@
 local _, addon = ...
 local E, P, C, D, L = addon.E, addon.P, addon.C, addon.D, addon.L
+addon.Skin = {}
 
 -- Lua
 local _G = getfenv(0)
 local error = _G.error
+local next = _G.next
 local s_format = _G.string.format
+local t_insert = _G.table.insert
+local t_sort = _G.table.sort
+local t_wipe = _G.table.wipe
 local type = _G.type
 local unpack = _G.unpack
 
 -- Mine
 local skins = {}
 local skinList = {}
+local handleOnLogin = {}
 
-function E:RegisterSkin(id, data)
+function addon.Skin:Register(id, data)
 	if type(id) ~= "string" then
-		error(s_format("Invalid argument #1 to 'RegisterSkin' method, expected a string, got a '%s'", type(id)), 2)
+		error(s_format("Invalid argument #1 to 'addon.Skin:Register' method, expected a string, got a '%s'", type(id)), 2)
 		return
 	elseif skins[id] then
-		error(s_format("Invalid argument #1 to 'RegisterSkin' method, '%s' id is already taken", id), 2)
+		error(s_format("Invalid argument #1 to 'addon.Skin:Register' method, '%s' id is already taken", id), 2)
 		return
 	elseif type(data) ~= "table" then
-		error(s_format("Invalid argument #2 to 'RegisterSkin' method, expected a table, got a '%s'", type(data)), 2)
+		error(s_format("Invalid argument #2 to 'addon.Skin:Register' method, expected a table, got a '%s'", type(data)), 2)
 		return
 	elseif type(data.name) ~= "string" then
 		error(s_format("Invalid skin name, expected a string, got a '%s'", type(data.name)), 2)
@@ -33,193 +39,222 @@ function E:RegisterSkin(id, data)
 			P:UpdateTable(skins[template], data)
 		else
 			error(s_format("Invalid template reference, skin '%s' doesn't exist", template), 2)
+
 			return
 		end
 	end
 
+	data.id = id
+
 	skins[id] = data
 	skinList[id] = data.name
+
+	if IsLoggedIn() then
+		addon.Fonts:Create(id, data)
+	else
+		handleOnLogin[id] = true
+	end
 end
 
-function P:GetSkinList()
-	return skinList
+function addon.Skin:RegisterAllCustom()
+	for id, data in next, C.db.profile.skins do
+		addon.Skin:Register(id, data)
+	end
 end
 
-function P:GetSkin(id)
+function addon.Skin:DiffAllCustom()
+	for _, data in next, C.db.profile.skins do
+		addon:DiffTable(data, skins.default)
+	end
+end
+
+function addon.Skin:ProcessOnLogin()
+	for id in next, handleOnLogin do
+		addon.Fonts:Create(id, skins[id])
+	end
+
+	t_wipe(handleOnLogin)
+end
+
+function addon.Skin:DeleteCustom(id)
+	if C.db.profile.skins[id] then
+		skins[id] = nil
+		skinList[id] = nil
+		C.db.profile.skins[id] = nil
+
+		addon.Anchor:CheckSkins(id)
+	end
+end
+
+function addon.Skin:GetName(id)
+	return skinList[id]
+end
+
+do
+	local t = {}
+
+	function addon.Skin:GetList(ignoredID)
+		t_wipe(t)
+
+		for id in next, skinList do
+			if not ignoredID or id ~= ignoredID then
+				if C.db.profile.skins[id] then
+					t[id] = skins[id].name
+				else
+					t[id] = CONTEXT_FEEDBACK_COLOR:WrapTextInColorCode(skins[id].name)
+				end
+			end
+		end
+
+		return t
+	end
+end
+
+do
+	local t = {}
+
+	local function sorter(a, b)
+		local isADefault, isBDefault = C.db.profile.skins[a] and 1 or 0, C.db.profile.skins[b] and 1 or 0
+		if isADefault ~= isBDefault then
+			return isADefault < isBDefault
+		else
+			return skins[a].name < skins[b].name
+		end
+	end
+
+	function addon.Skin:GetOrder(ignoredID)
+		t_wipe(t)
+
+		for id in next, skinList do
+			if not ignoredID or id ~= ignoredID then
+				t_insert(t, id)
+			end
+		end
+
+		t_sort(t, sorter)
+
+		return t
+	end
+end
+
+function addon.Skin:GetData(id)
 	return skins[id] or skins["default"]
 end
 
-function P:SetSkin(toast, id)
-	local skin = skins[id] or skins["default"]
-	local fontPath = LibStub("LibSharedMedia-3.0"):Fetch("font", C.db.profile.font.name)
-	local fontSize = C.db.profile.font.size
-	local fontSlug = C.db.profile.font.slug and ", SLUG" or ""
+function addon.Skin:GetDataCopy(id)
+	return addon:CopyTable(skins[id] or skins["default"])
+end
 
+function addon.Skin:Apply(toast, skin)
 	-- .Border
 	local border = toast.Border
-	border:SetTexture(skin.border.texture)
-	border:SetVertexColor(unpack(skin.border.color))
+	border:SetTexture(LibStub("LibSharedMedia-3.0"):Fetch("border", skin.border.asset))
 	border:SetSize(skin.border.size)
 	border:SetOffset(skin.border.offset)
+	border:SetVertexColor(unpack(skin.border.color))
 
-	-- .BG
-	toast:SetBackground("default")
+	-- .Background
+	toast:SetBackgroundTexture(skin.bg.default.asset, skin.bg.default.tile_h, skin.bg.default.tile_v)
+	toast:SetBackgroundColor(unpack(skin.bg.default.color))
 
 	-- .Title
 	local title = toast.Title
-	title:SetFont(fontPath, fontSize, skin.title.flags .. fontSlug)
-	title:SetVertexColor(unpack(skin.title.color))
-	title:SetJustifyH("CENTER")
-	title:SetJustifyV("MIDDLE")
-	title:SetWordWrap(false)
-	title:SetShadowOffset(skin.title.shadow and 1 or 0, skin.title.shadow and -1 or 0)
+	title:SetFontObject(addon.Fonts:GetTitleFont(skin.id))
+	title:SetTextColor(unpack(skin.title.color))
+
+	toast:SetTitleBackgroundTexture(skin.title_bg.asset, skin.title_bg.tile_h, skin.title_bg.tile_v)
+	toast:SetTitleBackgroundColor(unpack(skin.title_bg.color))
 
 	-- .Text
 	local text = toast.Text
-	text:SetFont(fontPath, fontSize, skin.text.flags .. fontSlug)
-	text:SetVertexColor(unpack(skin.text.color))
-	text:SetJustifyH("CENTER")
-	text:SetJustifyV("MIDDLE")
-	text:SetWordWrap(true)
-	text:SetShadowOffset(skin.text.shadow and 1 or 0, skin.text.shadow and -1 or 0)
+	text:SetFontObject(addon.Fonts:GetTextFont(skin.id))
+	text:SetTextColor(unpack(skin.text.color))
 
-	-- .TextBG
-	local textBG = toast.TextBG
-	textBG:SetShown(not skin.text_bg.hidden)
-	textBG.isHidden = skin.text_bg.hidden
-
-	-- .Bonus
-	toast.Bonus.isHidden = skin.bonus.hidden
+	-- .TextBackground
+	toast:SetTextBackgroundTexture(skin.text_bg.asset, skin.text_bg.tile_h, skin.text_bg.tile_v)
+	toast:SetTextBackgroundColor(unpack(skin.text_bg.color))
 
 	-- .Leaves
-	toast:SetLeavesVertexColor(unpack(skin.leaves.color))
+	toast:SetLeavesColor(unpack(skin.border.color))
 
-	local leavesPoints = skin.leaves.points
 	for i = 1, #toast.Leaves do
-		toast.Leaves[i]:ClearAllPoints()
-		toast.Leaves[i]:SetPoint(leavesPoints[i].p, toast, leavesPoints[i].rP, leavesPoints[i].x, leavesPoints[i].y)
+		toast:SetLeafPoint(i, skin.leaves[i].point.x, skin.leaves[i].point.y)
+		toast:SetLeafColor(i, skin.leaves[i].color[1], skin.leaves[i].color[2], skin.leaves[i].color[3], skin.leaves[i].color[4])
 	end
 
-	toast.Leaves.isHidden = skin.leaves.hidden
+	toast.Leaves.isEnabled = skin.leaves.enabled
 
 	-- .Dragon
-	toast.Dragon.isHidden = skin.dragon.hidden
+	local dragon = toast.Dragon
+	dragon:SetOffsetX(skin.dragon.offset_x)
+	dragon:SetVertexColor(unpack(skin.dragon.color))
+	dragon.isEnabled = skin.dragon.enabled
 
 	-- .Icon
 	toast.Icon:SetTexCoord(unpack(skin.icon.tex_coords))
 
 	-- .IconBorder
 	local iconBorder = toast.IconBorder
-	iconBorder:SetTexture(skin.icon_border.texture)
+	iconBorder:SetTexture(LibStub("LibSharedMedia-3.0"):Fetch("border", skin.icon_border.asset))
 	iconBorder:SetVertexColor(unpack(skin.icon_border.color))
 	iconBorder:SetSize(skin.icon_border.size)
 	iconBorder:SetOffset(skin.icon_border.offset)
 
-	-- .IconHL
-	local iconHL = toast.IconHL
-	if not skin.icon_highlight.hidden then
-		if type(skin.icon_highlight.texture) == "table" then
-			iconHL:SetColorTexture(unpack(skin.icon_highlight.texture))
-			iconHL:SetTexCoord(1, 0, 1, 0)
-		else
-			iconHL:SetTexture(skin.icon_highlight.texture)
-			iconHL:SetTexCoord(unpack(skin.icon_highlight.tex_coords))
-		end
-		iconHL.isHidden = false
-	else
-		iconHL.isHidden = true
-	end
-
 	-- .IconText1
 	local iconText1 = toast.IconText1
-	iconText1:SetFont(fontPath, fontSize, skin.icon_text_1.flags .. fontSlug)
-	iconText1:SetVertexColor(unpack(skin.icon_text_1.color))
-	iconText1:SetPoint("BOTTOMRIGHT", 0, 1)
-	iconText1:SetJustifyH("RIGHT")
-	iconText1:SetShadowOffset(skin.icon_text_1.shadow and 1 or 0, skin.icon_text_1.shadow and -1 or 0)
+	iconText1:SetFontObject(addon.Fonts:GetIconFont(skin.id))
+	iconText1:SetTextColor(unpack(skin.icon_text.color))
 
 	-- .IconText2
 	local iconText2 = toast.IconText2
-	iconText2:SetFont(fontPath, fontSize, skin.icon_text_2.flags .. fontSlug)
-	iconText2:SetVertexColor(unpack(skin.icon_text_2.color))
-	iconText2:SetPoint("BOTTOMRIGHT", iconText1, "TOPRIGHT", 0, 2)
-	iconText2:SetJustifyH("RIGHT")
-	iconText2:SetShadowOffset(skin.icon_text_2.shadow and 1 or 0, skin.icon_text_2.shadow and -1 or 0)
+	iconText2:SetFontObject(addon.Fonts:GetIconFont(skin.id))
+	iconText2:SetTextColor(unpack(skin.icon_text.color))
 
 	-- .IconText3
 	local iconText3 = toast.IconText3
-	iconText3:SetFont(fontPath, fontSize, skin.icon_text_3.flags .. fontSlug)
-	iconText3:SetVertexColor(unpack(skin.icon_text_3.color))
-	iconText3:SetPoint("TOPLEFT", 0, -1)
-	iconText3:SetJustifyH("LEFT")
-	iconText3:SetShadowOffset(skin.icon_text_3.shadow and 1 or 0, skin.icon_text_3.shadow and -1 or 0)
+	iconText3:SetFontObject(addon.Fonts:GetIconFont(skin.id))
+	iconText3:SetTextColor(unpack(skin.icon_text.color))
 
-	-- .Skull
-	toast.Skull.isHidden = skin.skull.hidden
-
-	for i = 1, 5 do
-		local slot = toast["Slot" .. i]
-
-		-- .Icon
-		slot.Icon:SetTexCoord(unpack(skin.slot.tex_coords))
-
-		-- .Border
-		local slotBorder = slot.Border
-		slotBorder:SetTexture(skin.slot_border.texture)
-		slotBorder:SetVertexColor(unpack(skin.slot_border.color))
-		slotBorder:SetSize(skin.slot_border.size)
-		slotBorder:SetOffset(skin.slot_border.offset)
-	end
-
-	-- .Glow
-	local glow = toast.Glow
-	glow:SetSize(unpack(skin.glow.size))
-	glow:SetPoint(skin.glow.point.p, toast, skin.glow.point.rP, skin.glow.point.x, skin.glow.point.y)
-	if type(skin.glow.texture) == "table" then
-		glow:SetColorTexture(unpack(skin.glow.texture))
-		glow:SetTexCoord(1, 0, 1, 0)
-	else
-		glow:SetTexture(skin.glow.texture)
-		glow:SetTexCoord(unpack(skin.glow.tex_coords))
-	end
-	glow:SetVertexColor(unpack(skin.glow.color))
-
-	-- .Shine
-	local shine = toast.Shine
-	shine:SetSize(unpack(skin.shine.size))
-	shine:SetPoint(skin.shine.point.p, toast, skin.shine.point.rP, skin.shine.point.x, skin.shine.point.y)
-	if type(skin.shine.texture) == "table" then
-		shine:SetColorTexture(unpack(skin.shine.texture))
-		shine:SetTexCoord(1, 0, 1, 0)
-	else
-		shine:SetTexture(skin.shine.texture)
-		shine:SetTexCoord(unpack(skin.shine.tex_coords))
-	end
-	shine:SetVertexColor(unpack(skin.shine.color))
-
-	toast.AnimInFull.Anim5:SetOffset(224 - skin.shine.size[1], 0)
-
-	P.CallbackHandler:Fire("SkinSet", toast)
-	P.CallbackHandler:Fire("SetSkin", toast) -- Deprecated
+	-- .Slots
+	local slots = toast.Slots
+	slots:SetBorderTexture(LibStub("LibSharedMedia-3.0"):Fetch("border", skin.slots_border.asset))
+	slots:SetBorderSize(skin.slots_border.size)
+	slots:SetBorderOffset(skin.slots_border.offset)
+	slots:SetBorderVertexColor(unpack(skin.slots_border.color))
+	slots:SetPoint(skin.slots.point.p, skin.slots.point.x, skin.slots.point.y)
+	slots:SetSpacing(skin.slots.spacing)
 end
 
-function P:ResetSkin(toast)
-	local skin = skins[C.db.profile.skin] or skins["default"]
+function addon.Skin:Set(toast, id)
+	local skin = skins[id] or skins["default"]
+
+	self:Apply(toast, skin)
+
+	P.CallbackHandler:Fire("SkinSet", toast, id)
+end
+
+function addon.Skin:Reset(toast, id)
+	local skin = skins[id] or skins["default"]
 
 	-- .Border
 	toast.Border:SetVertexColor(unpack(skin.border.color))
 
-	-- .BG
-	toast:SetBackground("default")
+	-- .Background
+	toast:SetBackgroundColor(unpack(skin.bg.default.color))
 
 	-- .Title
-	toast.Title:SetVertexColor(unpack(skin.title.color))
+	toast.Title:SetTextColor(unpack(skin.title.color))
 
 	-- .Text
-	toast.Text:SetVertexColor(unpack(skin.text.color))
+	toast.Text:SetTextColor(unpack(skin.text.color))
 
 	-- .Leaves
-	toast:SetLeavesVertexColor(unpack(skin.leaves.color))
+	for i = 1, #toast.Leaves do
+		toast:SetLeafColor(i, skin.leaves[i].color[1], skin.leaves[i].color[2], skin.leaves[i].color[3], skin.leaves[i].color[4])
+	end
+
+	-- .Dragon
+	toast:SetDragonColor(unpack(skin.dragon.color))
 
 	-- .Icon
 	toast.Icon:SetTexCoord(unpack(skin.icon.tex_coords))
@@ -228,17 +263,13 @@ function P:ResetSkin(toast)
 	toast.IconBorder:SetVertexColor(unpack(skin.icon_border.color))
 
 	-- .IconText1
-	toast.IconText1:SetVertexColor(unpack(skin.icon_text_1.color))
+	toast.IconText1:SetTextColor(unpack(skin.icon_text.color))
 
-	-- .IconText1
-	toast.IconText2:SetVertexColor(unpack(skin.icon_text_2.color))
+	-- .IconText2
+	toast.IconText2:SetTextColor(unpack(skin.icon_text.color))
 
-	-- .Glow
-	toast.Glow:SetVertexColor(unpack(skin.glow.color))
+	-- .IconText3
+	toast.IconText3:SetTextColor(unpack(skin.icon_text.color))
 
-	-- .Shine
-	toast.Shine:SetVertexColor(unpack(skin.shine.color))
-
-	P.CallbackHandler:Fire("SkinReset", toast)
-	P.CallbackHandler:Fire("ResetSkin", toast) -- Deprecated
+	P.CallbackHandler:Fire("SkinReset", toast, id)
 end
