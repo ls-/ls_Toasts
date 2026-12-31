@@ -427,7 +427,7 @@ do
 				valueStep = 1,
 			},
 			{
-				name = _G.HUD_EDIT_MODE_SETTING_BAGS_SIZE,
+				name = L["SCALE"],
 				desc = L["DEFAULT_VALUE"]:format(D.profile.layouts["*"].anchors["**"].scale),
 				kind = LEM.SettingType.Slider,
 				default = D.profile.layouts["*"].anchors["**"].scale,
