@@ -4,7 +4,6 @@ local E, P, C, D, L = addon.E, addon.P, addon.C, addon.D, addon.L
 -- Lua
 local _G = getfenv(0)
 local error = _G.error
-local m_min = _G.math.min
 local next = _G.next
 local s_format = _G.string.format
 local type = _G.type

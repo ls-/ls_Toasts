@@ -30,37 +30,38 @@ end
 local function MissionToast_SetUp(event, garrisonType, missionID, isAdded)
 	local missionInfo = C_Garrison.GetBasicMissionInfo(missionID)
 	local rarity = missionInfo.isRare and 3 or 1
-	local color = ITEM_QUALITY_COLORS[rarity]
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get(typeToKey[garrisonType])
 
 	if isAdded then
-		toast.Title:SetText(L["GARRISON_MISSION_ADDED"])
+		toast:SetTitle(L["GARRISON_MISSION_ADDED"])
 	else
-		toast.Title:SetText(L["GARRISON_MISSION_COMPLETED"])
+		toast:SetTitle(L["GARRISON_MISSION_COMPLETED"])
 	end
 
 	if rarity >= C.db.profile.colors.threshold then
+		local color = ITEM_QUALITY_COLORS[rarity]
+
 		if C.db.profile.colors.name then
-			toast.Text:SetTextColor(color.r, color.g, color.b)
+			toast:SetTextColor(color.r, color.g, color.b)
 		end
 
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
+			toast:SetBorderColor(color.r, color.g, color.b)
 		end
 	end
 
-	toast.Text:SetText(missionInfo.name)
-	toast.Icon:SetPoint("TOPLEFT", -1, 1)
-	toast.Icon:SetSize(44, 44)
-	toast.Icon:SetTexCoord(0, 1, 0, 1)
-	toast.Icon:SetAtlas(missionInfo.typeAtlas, false)
+	toast:SetText(missionInfo.name)
+	toast:SetIconOffset(-1, 1)
+	toast:SetIconSize(44, 44)
+	toast:SetIconAtlas(missionInfo.typeAtlas, true)
+	toast:SetIconBorderShown(false)
 
-	toast._data.event = event
-	toast._data.mission_id = missionID
-	toast._data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44294 -- SOUNDKIT.UI_GARRISON_TOAST_MISSION_COMPLETE
-	toast._data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
+	toast.data.event = event
+	toast.data.mission_id = missionID
+	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44294 -- SOUNDKIT.UI_GARRISON_TOAST_MISSION_COMPLETE
+	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
-	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
+	toast:Spawn(C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
 
 local function GARRISON_MISSION_FINISHED(followerTypeID, missionID)
@@ -93,70 +94,65 @@ end
 ------
 
 local function FollowerToast_OnEnter(self)
-	if self._data.follower_id then
-		addon.Tooltip:ShowGarrisonFollower(self._data.follower_id)
+	if self.data.follower_id then
+		addon.Tooltip:ShowGarrisonFollower(self.data.follower_id)
 	end
 end
 
 local function FollowerToast_SetUp(event, garrisonType, followerTypeID, followerID, name, textureKit, level, quality, isUpgraded)
 	local followerInfo = C_Garrison.GetFollowerInfo(followerID)
 	local followerStrings = GarrisonFollowerOptions[followerTypeID].strings
-	local upgradeTexture = LOOTUPGRADEFRAME_QUALITY_TEXTURES[quality] or LOOTUPGRADEFRAME_QUALITY_TEXTURES[2]
-	local color = ITEM_QUALITY_COLORS[quality]
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get(typeToKey[garrisonType])
 
 	if followerTypeID == Enum.GarrisonFollowerType.FollowerType_6_0_Boat then
-		toast.Icon:SetPoint("TOPLEFT", -2, -1)
-		toast.Icon:SetSize(46, 40)
-		toast.Icon:SetTexCoord(0, 1, 0, 1)
-		toast.Icon:SetAtlas(textureKit .. "-Portrait", false)
+		toast:SetIconOffset(-2, -1)
+		toast:SetIconSize(46, 40)
+		toast:SetIconAtlas(textureKit .. "-Portrait", true)
 	else
 		local portrait
 		if followerInfo.portraitIconID and followerInfo.portraitIconID ~= 0 then
 			portrait = followerInfo.portraitIconID
 		else
-			portrait = "Interface\\Garrison\\Portraits\\FollowerPortrait_NoPortrait"
+			portrait = "Interface/Garrison/Portraits/FollowerPortrait_NoPortrait"
 		end
 
-		toast.Icon:SetTexture(portrait)
-		toast.Icon:SetTexCoord(0, 1, 0, 1)
-		toast.IconText1:SetText(level)
+		toast:SetIconTexture(portrait, 0, 1, 0, 1)
+		toast:SetBottomIconText(level)
 	end
 
 	if isUpgraded then
-		toast:SetBackground("upgrade")
-		toast.Title:SetText(followerStrings.FOLLOWER_ADDED_UPGRADED_TOAST)
-
-		for i = 1, 5 do
-			toast["Arrow" .. i]:SetAtlas(upgradeTexture.arrow, true)
-		end
+		toast:SetTitle(followerStrings.FOLLOWER_ADDED_UPGRADED_TOAST)
+		toast:SetArrowsTextureByQuality(quality)
 	else
-		toast.Title:SetText(followerStrings.FOLLOWER_ADDED_TOAST)
+		toast:SetTitle(followerStrings.FOLLOWER_ADDED_TOAST)
 	end
 
 	if quality >= C.db.profile.colors.threshold then
+		local color = ITEM_QUALITY_COLORS[quality]
+
 		if C.db.profile.colors.name then
-			toast.Text:SetTextColor(color.r, color.g, color.b)
+			toast:SetTextColor(color.r, color.g, color.b)
 		end
 
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
+			toast:SetBorderColor(color.r, color.g, color.b)
 		end
 	end
 
-	toast.Text:SetText(name)
+	toast:SetText(name)
+	toast:SetIconBorderShown(false)
 
-	toast._data.event = event
-	toast._data.follower_id = followerID
-	toast._data.show_arrows = isUpgraded
-	toast._data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44296 -- SOUNDKIT.UI_GARRISON_TOAST_FOLLOWER_GAINED
-	toast._data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
+	toast.data.event = event
+	toast.data.follower_id = followerID
+	toast.data.show_arrows = isUpgraded
+	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 44296 -- SOUNDKIT.UI_GARRISON_TOAST_FOLLOWER_GAINED
+	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
 	if C.db.profile.types[typeToKey[garrisonType]].tooltip then
 		toast:HookScript("OnEnter", FollowerToast_OnEnter)
 	end
 
-	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
+	toast:Spawn(C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
 
 local function GARRISON_FOLLOWER_ADDED(followerID, name, _, level, quality, isUpgraded, textureKit, followerTypeID)
@@ -171,18 +167,17 @@ end
 ------
 
 local function BuildingToast_SetUp(event, buildingName)
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get("garrison_6_0")
 
-	toast.Title:SetText(L["GARRISON_NEW_BUILDING"])
-	toast.Text:SetText(buildingName)
-	toast.Icon:SetTexture("Interface\\Icons\\Garrison_Build")
-	toast.IconBorder:Show()
+	toast:SetTitle(L["GARRISON_NEW_BUILDING"])
+	toast:SetText(buildingName)
+	toast:SetIconTexture("Interface/Icons/Garrison_Build")
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.garrison_6_0.sfx and 44295 -- SOUNDKIT.UI_GARRISON_TOAST_BUILDING_COMPLETE
-	toast._data.vfx = C.db.profile.types.garrison_6_0.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.garrison_6_0.sfx and 44295 -- SOUNDKIT.UI_GARRISON_TOAST_BUILDING_COMPLETE
+	toast.data.vfx = C.db.profile.types.garrison_6_0.vfx
 
-	toast:Spawn(addon:GetAnchorIDForType("garrison_6_0"), C.db.profile.types.garrison_6_0.dnd)
+	toast:Spawn(C.db.profile.types.garrison_6_0.dnd)
 end
 
 local function GARRISON_BUILDING_ACTIVATABLE(buildingName)
@@ -202,30 +197,29 @@ local treeIDToTalentText = {
 }
 
 local function TalentToast_OnEnter(self)
-	if self._data.talend_id then
-		addon.Tooltip:ShowGarrisonTalent(self._data.talend_id)
+	if self.data.talend_id then
+		addon.Tooltip:ShowGarrisonTalent(self.data.talend_id)
 	end
 end
 
 local function TalentToast_SetUp(event, garrisonType, talentID)
 	local talent = C_Garrison.GetTalentInfo(talentID)
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get(typeToKey[garrisonType])
 
-	toast.Title:SetText(treeIDToTalentText[talent.treeID] or garrTypeToTalentText[garrisonType])
-	toast.Text:SetText(talent.name)
-	toast.Icon:SetTexture(talent.icon)
-	toast.IconBorder:Show()
+	toast:SetTitle(treeIDToTalentText[talent.treeID] or garrTypeToTalentText[garrisonType])
+	toast:SetText(talent.name)
+	toast:SetIconTexture(talent.icon)
 
-	toast._data.event = event
-	toast._data.talend_id = talentID
-	toast._data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 73280 -- SOUNDKIT.UI_ORDERHALL_TALENT_READY_TOAST
-	toast._data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
+	toast.data.event = event
+	toast.data.talend_id = talentID
+	toast.data.sound_file = C.db.profile.types[typeToKey[garrisonType]].sfx and 73280 -- SOUNDKIT.UI_ORDERHALL_TALENT_READY_TOAST
+	toast.data.vfx = C.db.profile.types[typeToKey[garrisonType]].vfx
 
 	if C.db.profile.types[typeToKey[garrisonType]].tooltip then
 		toast:HookScript("OnEnter", TalentToast_OnEnter)
 	end
 
-	toast:Spawn(addon:GetAnchorIDForType(typeToKey[garrisonType]), C.db.profile.types[typeToKey[garrisonType]].dnd)
+	toast:Spawn(C.db.profile.types[typeToKey[garrisonType]].dnd)
 end
 
 local function GARRISON_TALENT_COMPLETE(garrisonType, doAlert)

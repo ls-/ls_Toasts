@@ -16,22 +16,6 @@ local DISCORD_LINK = "https://discord.gg/7QcJgQkDYD"
 local GITHUB_LINK = "https://github.com/ls-/ls_Toasts"
 local WAGO_LINK = "https://addons.wago.io/addons/ls-toasts"
 
-local STRATAS = {
-	[1] = "BACKGROUND",
-	[2] = "LOW",
-	[3] = "MEDIUM",
-	[4] = "HIGH",
-	[5] = "DIALOG",
-}
-
-local STRATA_INDICES ={
-	["BACKGROUND"] = 1,
-	["LOW"] = 2,
-	["MEDIUM"] = 3,
-	["HIGH"] = 4,
-	["DIALOG"] = 5,
-}
-
 local showLinkCopyPopup
 do
 	local function getStatusMessage()
@@ -208,8 +192,8 @@ do
 		local supportContainer = Mixin(CreateFrame("Frame", nil, panel, "HorizontalLayoutFrame"), container_proto)
 		supportContainer:SetPoint("TOP", supportHeader, "BOTTOM", 0, -4)
 
-		supportContainer:AddButton("Interface\\AddOns\\ls_Toasts\\assets\\discord-64", L["DISCORD"], DISCORD_LINK)
-		supportContainer:AddButton("Interface\\AddOns\\ls_Toasts\\assets\\github-64", L["GITHUB"], GITHUB_LINK)
+		supportContainer:AddButton("Interface/AddOns/ls_Toasts/assets/discord-64", L["DISCORD"], DISCORD_LINK)
+		supportContainer:AddButton("Interface/AddOns/ls_Toasts/assets/github-64", L["GITHUB"], GITHUB_LINK)
 
 		local downloadHeader = createHeader(panel, L["DOWNLOADS"])
 		downloadHeader:SetPoint("TOP", supportContainer, "BOTTOM", 0, 8)
@@ -219,9 +203,9 @@ do
 		local downloadContainer = Mixin(CreateFrame("Frame", nil, panel, "HorizontalLayoutFrame"), container_proto)
 		downloadContainer:SetPoint("TOP", downloadHeader, "BOTTOM", 0, -4)
 
-		-- downloadContainer:AddButton("Interface\\AddOns\\ls_Toasts\\assets\\mmoui-64", L["WOWINTERFACE"])
-		downloadContainer:AddButton("Interface\\AddOns\\ls_Toasts\\assets\\curseforge-64", L["CURSEFORGE"], CURSE_LINK)
-		downloadContainer:AddButton("Interface\\AddOns\\ls_Toasts\\assets\\wago-64", L["WAGO"], WAGO_LINK)
+		-- downloadContainer:AddButton("Interface/AddOns/ls_Toasts/assets/mmoui-64", L["WOWINTERFACE"])
+		downloadContainer:AddButton("Interface/AddOns/ls_Toasts/assets/curseforge-64", L["CURSEFORGE"], CURSE_LINK)
+		downloadContainer:AddButton("Interface/AddOns/ls_Toasts/assets/wago-64", L["WAGO"], WAGO_LINK)
 
 		local changelogHeader = createHeader(panel, s_format("%s |H%s|h[|c%s%s|r]|h", L["CHANGELOG"], CL_LINK, D.global.colors.addon:GetHex(), L["CHANGELOG_FULL"]))
 		changelogHeader:SetPoint("TOP", downloadContainer, "BOTTOM", 0, 8)
@@ -303,132 +287,17 @@ function addon:CreateAceConfig()
 				order = 2,
 				type = "execute",
 				name = L["FLUSH_QUEUE"],
-				func = function() P:FlushQueue() end,
+				func = function() addon.Anchor:FlushAll() end,
 			},
-			general = {
-				order = 10,
+			types = {
+				order = 1,
 				type = "group",
-				name = L["GENERAL"],
-				args = {
-					strata = {
-						order = 1,
-						type = "select",
-						name = L["STRATA"],
-						values = STRATAS,
-						get = function()
-							return STRATA_INDICES[C.db.profile.strata]
-						end,
-						set = function(_, value)
-							value = STRATAS[value]
-							C.db.profile.strata = value
-
-							P:UpdateStrata()
-						end,
-					},
-					skin = {
-						order = 2,
-						type = "select",
-						name = L["SKIN"],
-						values = P.GetSkinList,
-						get = function()
-							return C.db.profile.skin
-						end,
-						set = function(_, value)
-							C.db.profile.skin = value
-
-							P:UpdateSkin()
-						end,
-					},
-					spacer1 = {
-						order = 9,
-						type = "description",
-						name = "",
-					},
-					colors = {
-						order = 20,
-						type = "group",
-						guiInline = true,
-						name = L["COLORS"],
-						get = function(info)
-							return C.db.profile.colors[info[#info]]
-						end,
-						set = function(info, value)
-							C.db.profile.colors[info[#info]] = value
-						end,
-						args = {
-							name = {
-								order = 1,
-								type = "toggle",
-								name = L["NAME"],
-							},
-							border = {
-								order = 2,
-								type = "toggle",
-								name = L["BORDER"],
-							},
-							icon_border = {
-								order = 3,
-								type = "toggle",
-								name = L["ICON_BORDER"],
-							},
-							threshold = {
-								order = 4,
-								type = "select",
-								name = L["RARITY_THRESHOLD"],
-								values = {
-									[0] = ITEM_QUALITY_COLORS[0].hex .. _G.ITEM_QUALITY0_DESC .. "|r",
-									[1] = ITEM_QUALITY_COLORS[1].hex .. _G.ITEM_QUALITY1_DESC .. "|r",
-									[2] = ITEM_QUALITY_COLORS[2].hex .. _G.ITEM_QUALITY2_DESC .. "|r",
-									[3] = ITEM_QUALITY_COLORS[3].hex .. _G.ITEM_QUALITY3_DESC .. "|r",
-									[4] = ITEM_QUALITY_COLORS[4].hex .. _G.ITEM_QUALITY4_DESC .. "|r",
-									[5] = ITEM_QUALITY_COLORS[5].hex .. _G.ITEM_QUALITY5_DESC .. "|r",
-								},
-							},
-						},
-					},
-					font = {
-						order = 21,
-						type = "group",
-						guiInline = true,
-						name = L["FONTS"],
-						get = function(info)
-							return C.db.profile.font[info[#info]]
-						end,
-						set = function(info, value)
-							if C.db.profile.font[info[#info]] ~= value then
-								C.db.profile.font[info[#info]] = value
-
-								P:UpdateFont()
-							end
-						end,
-						args = {
-							name = {
-								order = 1,
-								type = "select",
-								name = L["NAME"],
-								dialogControl = "LSM30_Font",
-								values = LibStub("LibSharedMedia-3.0"):HashTable("font"),
-								get = function()
-									return LibStub("LibSharedMedia-3.0"):IsValid("font", C.db.profile.font.name) and C.db.profile.font.name or LibStub("LibSharedMedia-3.0"):GetDefault("font")
-								end,
-							},
-							size = {
-								order = 2,
-								type = "range",
-								name = L["SIZE"],
-								min = 10, max = 20, step = 1,
-							},
-							slug = {
-								order = 3,
-								type = "toggle",
-								name = "Slug"
-							},
-						},
-					},
-				},
+				name = L["TOAST_TYPES"],
+				childGroups = "tab",
+				args = {},
 			},
 			anchors = {
-				order = 20,
+				order = 10,
 				type = "group",
 				name = L["ANCHOR_FRAMES"],
 				args = {
@@ -462,13 +331,7 @@ function addon:CreateAceConfig()
 					},
 				},
 			},
-			types = {
-				order = 30,
-				type = "group",
-				name = L["TOAST_TYPES"],
-				childGroups = "tab",
-				args = {},
-			},
+			-- designer = {}, -- 20
 			-- profiles = {}, -- 100
 			-- layouts = {}, -- 200
 		},
@@ -476,6 +339,8 @@ function addon:CreateAceConfig()
 
 	LibStub("AceConfig-3.0"):RegisterOptionsTable(addonName, C.options)
 	LibStub("AceConfigDialog-3.0"):SetDefaultSize(addonName, 1024, 768)
+
+	C.options.args.designer = addon.SkinDesigner:GetOptionsTable(40)
 
 	C.options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(C.db, true)
 	C.options.args.profiles.order = 100

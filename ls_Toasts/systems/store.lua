@@ -8,17 +8,17 @@ local select = _G.select
 -- Mine
 local function EntitlementToast_OnClick(self)
 	if IsModifiedClick("DRESSUP") then
-		if self._data.link then
-			DressUpLink(self._data.link)
-		elseif self._data.entitlement_type == Enum.WoWEntitlementType.Mount then
-			DressUpMount(self._data.entitlement_id)
-		elseif self._data.entitlement_type == Enum.WoWEntitlementType.Battlepet then
-			local speciesID, _, _, _, _, displayID, _, _, _, _, creatureID = C_PetJournal.GetPetInfoByPetID(self._data.entitlement_id)
+		if self.data.link then
+			DressUpLink(self.data.link)
+		elseif self.data.entitlement_type == Enum.WoWEntitlementType.Mount then
+			DressUpMount(self.data.entitlement_id)
+		elseif self.data.entitlement_type == Enum.WoWEntitlementType.Battlepet then
+			local speciesID, _, _, _, _, displayID, _, _, _, _, creatureID = C_PetJournal.GetPetInfoByPetID(self.data.entitlement_id)
 			DressUpBattlePet(creatureID, displayID, speciesID)
 		end
-	elseif self._data.entitlement_id then
-		if self._data.entitlement_type == Enum.WoWEntitlementType.Item then
-			local slot = SearchBagsForItem(self._data.entitlement_id)
+	elseif self.data.entitlement_id then
+		if self.data.entitlement_type == Enum.WoWEntitlementType.Item then
+			local slot = SearchBagsForItem(self.data.entitlement_id)
 			if slot >= 0 then
 				OpenBag(slot)
 			end
@@ -27,26 +27,26 @@ local function EntitlementToast_OnClick(self)
 				CollectionsJournal_LoadUI()
 			end
 
-			if self._data.entitlement_type == Enum.WoWEntitlementType.Mount then
+			if self.data.entitlement_type == Enum.WoWEntitlementType.Mount then
 				SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS)
-				MountJournal_SelectByMountID(self._data.entitlement_id)
-			elseif self._data.entitlement_type == Enum.WoWEntitlementType.Battlepet then
+				MountJournal_SelectByMountID(self.data.entitlement_id)
+			elseif self.data.entitlement_type == Enum.WoWEntitlementType.Battlepet then
 				SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_PETS)
-				PetJournal_SelectPet(PetJournal, self._data.entitlement_id)
-			elseif self._data.entitlement_type == Enum.WoWEntitlementType.Toy then
-				ToyBox.autoPageToCollectedToyID = self._data.entitlement_id
+				PetJournal_SelectPet(PetJournal, self.data.entitlement_id)
+			elseif self.data.entitlement_type == Enum.WoWEntitlementType.Toy then
+				ToyBox.autoPageToCollectedToyID = self.data.entitlement_id
 				SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_TOYS)
-			elseif self._data.entitlement_type == Enum.WoWEntitlementType.Appearance or self._data.entitlement_type == Enum.WoWEntitlementType.AppearanceSet or self._data.entitlement_type == Enum.WoWEntitlementType.Illusion then
+			elseif self.data.entitlement_type == Enum.WoWEntitlementType.Appearance or self.data.entitlement_type == Enum.WoWEntitlementType.AppearanceSet or self.data.entitlement_type == Enum.WoWEntitlementType.Illusion then
 				SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_APPEARANCES)
-				WardrobeCollectionFrame_OpenTransmogLink(self._data.link)
+				WardrobeCollectionFrame_OpenTransmogLink(self.data.link)
 			end
 		end
 	end
 end
 
 local function EntitlementToast_OnEnter(self)
-	if self._data.tooltip_link and self._data.tooltip_link:find("item") then
-		addon.Tooltip:ShowHyperlink(self._data.tooltip_link)
+	if self.data.tooltip_link and self.data.tooltip_link:find("item") then
+		addon.Tooltip:ShowHyperlink(self.data.tooltip_link)
 	end
 end
 
@@ -55,23 +55,23 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 
 	if payloadLink then
 		local sanitizedLink, originalLink = E:SanitizeLink(payloadLink)
-		toast, isNew = E:GetToast(event, "link", sanitizedLink)
+		toast, isNew = addon.Toast:Get("store", event, "link", sanitizedLink)
 		if not isNew then return end
 
 		_, _, quality = C_Item.GetItemInfo(originalLink)
 
-		toast._data.link = sanitizedLink
-		toast._data.tooltip_link = originalLink
+		toast.data.link = sanitizedLink
+		toast.data.tooltip_link = originalLink
 	else
-		toast = E:GetToast()
+		toast = addon.Toast:Get("store")
 	end
 
 	if entitlementType == Enum.WoWEntitlementType.Appearance then
-		toast._data.link = "transmogappearance:" .. payloadID
+		toast.data.link = "transmogappearance:" .. payloadID
 	elseif entitlementType == Enum.WoWEntitlementType.AppearanceSet then
-		toast._data.link = "transmogset:" .. payloadID
+		toast.data.link = "transmogset:" .. payloadID
 	elseif entitlementType == Enum.WoWEntitlementType.Illusion then
-		toast._data.link = "transmogillusion:" .. payloadID
+		toast.data.link = "transmogillusion:" .. payloadID
 	end
 
 	quality = quality or 1
@@ -83,32 +83,30 @@ local function EntitlementToast_SetUp(event, entitlementType, textureID, name, p
 		end
 
 		if C.db.profile.colors.border then
-			toast.Border:SetVertexColor(color.r, color.g, color.b)
+			toast:SetBorderColor(color.r, color.g, color.b)
 		end
 
 		if C.db.profile.colors.icon_border then
-			toast.IconBorder:SetVertexColor(color.r, color.g, color.b)
+			toast:SetIconBorderColor(color.r, color.g, color.b)
 		end
 	end
 
-	toast:SetBackground("store")
-	toast.Title:SetText(event == "ENTITLEMENT_DELIVERED" and L["BLIZZARD_STORE_PURCHASE_DELIVERED"] or L["YOU_RECEIVED"])
-	toast.Text:SetText(name)
-	toast.Icon:SetTexture(textureID)
-	toast.IconBorder:Show()
+	toast:SetTitle(event == "ENTITLEMENT_DELIVERED" and L["BLIZZARD_STORE_PURCHASE_DELIVERED"] or L["YOU_RECEIVED"])
+	toast:SetText(name)
+	toast:SetIconTexture(textureID)
 
-	toast._data.entitlement_id = payloadID
-	toast._data.entitlement_type = entitlementType
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.store.sfx and 39517 -- SOUNDKIT.UI_IG_STORE_PURCHASE_DELIVERED_TOAST_01
-	toast._data.vfx = C.db.profile.types.store.vfx
+	toast.data.entitlement_id = payloadID
+	toast.data.entitlement_type = entitlementType
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.store.sfx and 39517 -- SOUNDKIT.UI_IG_STORE_PURCHASE_DELIVERED_TOAST_01
+	toast.data.vfx = C.db.profile.types.store.vfx
 
 	if C.db.profile.types.store.tooltip then
 		toast:HookScript("OnEnter", EntitlementToast_OnEnter)
 	end
 
 	toast:HookScript("OnClick", EntitlementToast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("store"), C.db.profile.types.store.dnd)
+	toast:Spawn(C.db.profile.types.store.dnd)
 end
 
 local function getItemLink(itemID, textureID)
@@ -163,20 +161,18 @@ local function GuildToast_OnClick()
 end
 
 local function GuildToast_SetUp(event, guildName)
-	local toast = E:GetToast()
+	local toast = addon.Toast:Get("store")
 
-	toast:SetBackground("store")
-	toast.Title:SetText(L["GUILD_RENAMED"])
-	toast.Text:SetText(guildName)
-	toast.Icon:SetAtlas("tokens-guildChangeName-regular")
-	toast.IconBorder:Show()
+	toast:SetTitle(L["GUILD_RENAMED"])
+	toast:SetText(guildName)
+	toast:SetIconAtlas("tokens-guildChangeName-regular")
 
-	toast._data.event = event
-	toast._data.sound_file = C.db.profile.types.store.sfx and 39517 -- SOUNDKIT.UI_IG_STORE_PURCHASE_DELIVERED_TOAST_01
-	toast._data.vfx = C.db.profile.types.store.vfx
+	toast.data.event = event
+	toast.data.sound_file = C.db.profile.types.store.sfx and 39517 -- SOUNDKIT.UI_IG_STORE_PURCHASE_DELIVERED_TOAST_01
+	toast.data.vfx = C.db.profile.types.store.vfx
 
 	toast:HookScript("OnClick", GuildToast_OnClick)
-	toast:Spawn(addon:GetAnchorIDForType("store"), C.db.profile.types.store.dnd)
+	toast:Spawn(C.db.profile.types.store.dnd)
 end
 
 local function REQUESTED_GUILD_RENAME_RESULT(guildName, status)
@@ -266,7 +262,7 @@ E:RegisterOptions("store", {
 			type = "toggle",
 			name = L["HANDLE_LEFT_CLICK"],
 			desc = L["TAINT_WARNING"],
-			image = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew",
+			image = "Interface/DialogFrame/UI-Dialog-Icon-AlertNew",
 		},
 		test = {
 			type = "execute",

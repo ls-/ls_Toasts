@@ -5,220 +5,124 @@ local E, C = addon.E, addon.C
 local _G = getfenv(0)
 
 -- Mine
-E:RegisterSkin("default", {
+addon.Skin:Register("default", {
 	name = "Default",
 	border = {
-		color = {1, 1, 1},
-		offset = -6,
+		asset = "LS: Toasts Thick",
 		size = 16,
-		texture = "Interface\\AddOns\\ls_Toasts\\assets\\toast-border",
+		offset = 0,
+		color = {1, 1, 1},
 	},
 	title = {
-		color = {1, 0.82, 0},
+		-- asset = nil,
+		size = 12,
 		flags = "",
 		shadow = true,
+		outline = false,
+		color = {1, 0.82, 0},
+	},
+	title_bg = {
+		asset = "Interface/AddOns/ls_Toasts/assets/title-bg-default.png",
+		tile_h = false,
+		tile_v = false,
+		color = {0, 0, 0},
 	},
 	text = {
-		color = {1, 1, 1},
+		-- asset = nil,
+		size = 12,
 		flags = "",
 		shadow = true,
+		outline = false,
+		color = {1, 1, 1},
 	},
 	text_bg = {
-		hidden = false,
-	},
-	bonus = {
-		hidden = false,
+		asset = "Interface/AddOns/ls_Toasts/assets/text-bg-default.png",
+		tile_h = false,
+		tile_v = false,
+		color = {0, 0, 0},
 	},
 	leaves = {
-		color = {1, 1, 1},
-		points = {
-			{p = "TOPLEFT", rP = "TOPLEFT", x = -1, y = 16}, -- topleft
-			{p = "TOPRIGHT", rP = "TOPRIGHT", x = 10, y = 10}, -- topright
-			{p = "BOTTOMRIGHT", rP = "BOTTOMRIGHT", x = -32, y = -12}, -- bottomright
+		enabled = true,
+		{
+			point = {
+				x = 0,
+				y = 2,
+			},
+			color = {1, 1, 1, 1},
 		},
-		hidden = false,
+		{
+			point = {
+				x = 2,
+				y = 2,
+			},
+			color = {1, 1, 1, 1},
+		},
+		{
+			point = {
+				x = 0,
+				y = -2,
+			},
+			color = {1, 1, 1, 1},
+		},
 	},
 	dragon = {
-		hidden = false,
+		enabled = true,
+		offset_x = 1,
+		color = {
+			ITEM_QUALITY_COLORS[5].r,
+			ITEM_QUALITY_COLORS[5].g,
+			ITEM_QUALITY_COLORS[5].b,
+		},
 	},
 	icon = {
-		tex_coords = {4 / 64, 60 / 64, 4 / 64, 60 / 64},
+		tex_coords = {5 / 64, 59 / 64, 5 / 64, 59 / 64},
 	},
 	icon_border = {
-		color = {1, 1, 1},
-		offset = -4,
+		asset = "LS: Toasts Thin",
 		size = 16,
-		texture = "Interface\\AddOns\\ls_Toasts\\assets\\icon-border",
-	},
-	icon_highlight = {
-		hidden = false,
-		tex_coords = {4 / 64, 60 / 64, 4 / 64, 60 / 64},
-		texture = "Interface\\ContainerFrame\\UI-Icon-QuestBorder",
-	},
-	icon_text_1 = {
+		offset = 8,
 		color = {1, 1, 1},
+	},
+	icon_text = {
+		-- asset = nil,
+		size = 12,
 		flags = "OUTLINE",
+		outline = true,
 		shadow = false,
-	},
-	icon_text_2 = {
 		color = {1, 1, 1},
-		flags = "OUTLINE",
-		shadow = false,
 	},
-	icon_text_3 = {
-		color = {1, 1, 1},
-		flags = "OUTLINE",
-		shadow = false,
+	slots = {
+		point = {p = "TOPRIGHT", x = -6, y = 5},
+		spacing = 4,
 	},
-	skull = {
-		hidden = false,
-	},
-	slot = {
-		tex_coords = {4 / 64, 60 / 64, 4 / 64, 60 / 64}
-	},
-	slot_border = {
-		color = {1, 1, 1},
-		offset = -4,
+	slots_border = {
+		asset = "LS: Toasts Thin",
 		size = 16,
-		texture = "Interface\\AddOns\\ls_Toasts\\assets\\icon-border",
-	},
-	glow = {
+		offset = 8,
 		color = {1, 1, 1},
-		texture = "Interface\\AchievementFrame\\UI-Achievement-Alert-Glow",
-		tex_coords = {5 / 512, 395 / 512, 5 / 256, 167 / 256},
-		size = {318, 152},
-		point = {
-			p = "CENTER",
-			rP = "CENTER",
-			x = 0,
-			y = 0,
-		},
 	},
-	shine = {
-		color = {1, 1, 1},
-		texture = "Interface\\AchievementFrame\\UI-Achievement-Alert-Glow",
-		tex_coords = {403 / 512, 465 / 512, 14 / 256, 62 / 256},
-		size = {66, 52},
-		point = {
-			p = "BOTTOMLEFT",
-			rP = "BOTTOMLEFT",
-			x = 0,
-			y = -2,
-		},
-	},
-	bg = {
+	bg = { -- I'll keep it this way instead of bg_default in case I decide to re-add optional backgrounds in the future
 		default = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\toast-bg-default",
-			tex_coords = {1 / 512, 449 / 512, 1 / 128, 97 / 128},
-			tile = false,
+			asset = "Interface/AddOns/ls_Toasts/assets/toast-bg-default.png",
+			tile_h = false,
+			tile_v = false,
+			color = {1, 1, 1, 1},
 		},
 	},
 })
 
-E:RegisterSkin("default-legacy", {
-	name = "Default (Legacy)",
-	template = "default",
-	bg = {
-		alliance = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-alliance",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		archaeology = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-archaeology",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		azerite = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-azerite",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		collection = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-collection",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		default = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-default",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		dungeon = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-dungeon",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		horde = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-horde",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		legendary = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-legendary",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		legion = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-legion",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		recipe = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-recipe",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		store = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-store",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		transmog = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-transmog",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		upgrade = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-upgrade",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-		worldquest = {
-			color = {1, 1, 1},
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\legacy\\toast-bg-worldquest",
-			tex_coords = {1 / 256, 225 / 256, 1 / 64, 49 / 64},
-			tile = false,
-		},
-	},
-})
-
-E:RegisterSkin("default-twotone", {
+addon.Skin:Register("default-twotone", {
 	name = "Default (Two Tone)",
 	template = "default",
 	title = {
 		color = {0.15, 0.15, 0.15},
 	},
-	text_bg = {
-		hidden = true,
+	title_bg = {
+		asset = "Interface/AddOns/ls_Toasts/assets/title-bg-twotone.png",
+		color = {1, 1, 1}
 	},
-	bg = {
-		default = {
-			texture = "Interface\\AddOns\\ls_Toasts\\assets\\toast-bg-default-as",
-		},
+	text_bg = {
+		asset = "Interface/AddOns/ls_Toasts/assets/text-bg-twotone.png",
+		color = {1, 1, 1}
 	},
 })

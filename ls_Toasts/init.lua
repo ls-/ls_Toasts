@@ -62,6 +62,8 @@ local function updateCallback()
 end
 
 local function shutdownCallback()
+	addon.Skin:DiffAllCustom()
+
 	addon:RunShutdownCallbacks()
 	C.db.profile.version = addon.VER.number
 end
@@ -115,7 +117,7 @@ E:RegisterEvent("ADDON_LOADED", function(arg1)
 
 	AddonCompartmentFrame:RegisterAddon({
 		text = L["ADDON_NAME"],
-		icon = "Interface\\AddOns\\ls_Toasts\\assets\\logo-32",
+		icon = "Interface/AddOns/ls_Toasts/assets/logo-32",
 		func = function()
 			if IsShiftKeyDown() then
 				addon:OpenAceConfig()
@@ -133,7 +135,10 @@ E:RegisterEvent("ADDON_LOADED", function(arg1)
 		end,
 	})
 
+	addon.Skin:RegisterAllCustom()
+
 	E:RegisterEvent("PLAYER_LOGIN", function()
+		addon.Skin:ProcessOnLogin()
 		P:UpdateDB()
 		addon:UpdateLayoutSettings()
 		P:UpdateOptions()
@@ -152,29 +157,9 @@ E:RegisterEvent("ADDON_LOADED", function(arg1)
 			elseif msg == "test" then
 				P:TestAllSystems()
 			elseif msg == "flush" then
-				P:FlushQueue()
+				addon.Anchor:FlushAll()
 			elseif msg == "dump" then
-				print("|cffdc4436Queued Toasts|r:")
-				for anchorID, queued in next, P:GetQueuedToasts() do
-					print("  |cff2eac34Anchor Frame|r:", anchorID)
-					for _, toast in next, queued do
-						print("    |cff267dce" .. toast:GetDebugName() .. "|r:")
-						for k, v in next, toast._data do
-							print("      |cfff6c442" .. k .. "|r:", v)
-						end
-					end
-				end
-
-				print("|cffdc4436Active Toasts|r:")
-				for anchorID, active in next, P:GetActiveToasts() do
-					print("  |cff2eac34Anchor Frame|r:", anchorID)
-					for _, toast in next, active do
-						print("    |cff267dce" .. toast:GetDebugName() .. "|r:")
-						for k, v in next, toast._data do
-							print("      |cfff6c442" .. k .. "|r:", v)
-						end
-					end
-				end
+				addon.Anchor:DumpToasts()
 			elseif msg == "ie" then
 				addon:OpenImportExport()
 			elseif msg == "reparentanchors" then
