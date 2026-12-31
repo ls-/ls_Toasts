@@ -182,6 +182,23 @@ function addon.SkinDesigner:GetOptionsTable(order)
 					addon.Anchor:RefreshStrata()
 				end,
 			},
+			slug = {
+				order = 2,
+				type = "toggle",
+				name = "Slug",
+				desc = L["SLUG_DESC"],
+				get = function()
+					return C.db.profile.font.slug
+				end,
+				set = function(_, value)
+					C.db.profile.font.slug = value
+
+					addon.Fonts:UpdateAll("wip", wip)
+					addon.Fonts:UpdateAll(currentID)
+
+					addon.SkinDesigner:UpdatePreview()
+				end,
+			},
 			spacer_1 = {
 				order = 10,
 				type = "description",
@@ -490,6 +507,8 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						saveChanges("title")
 
 						addon.Fonts:UpdateTitleFont("wip", wip)
+						addon.Fonts:UpdateTitleFont(currentID)
+
 						addon.SkinDesigner:UpdatePreview()
 					end
 				end,
@@ -510,6 +529,8 @@ function addon.SkinDesigner:GetOptionsTable(order)
 							copyFrom(value, "title_bg")
 
 							addon.Fonts:UpdateTitleFont("wip", wip)
+							addon.Fonts:UpdateTitleFont(currentID)
+
 							addon.SkinDesigner:UpdatePreview()
 						end,
 					},
@@ -648,6 +669,8 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						saveChanges("text")
 
 						addon.Fonts:UpdateTextFont("wip", wip)
+						addon.Fonts:UpdateTextFont(currentID)
+
 						addon.SkinDesigner:UpdatePreview()
 					end
 				end,
@@ -668,6 +691,8 @@ function addon.SkinDesigner:GetOptionsTable(order)
 							copyFrom(value, "text_bg")
 
 							addon.Fonts:UpdateTextFont("wip", wip)
+							addon.Fonts:UpdateTextFont(currentID)
+
 							addon.SkinDesigner:UpdatePreview()
 						end,
 					},
@@ -798,6 +823,31 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				-- inline = true,
 				disabled = isDefaultSkin,
 				args = {
+					copy = {
+						order = 0.1,
+						type = "select",
+						name = L["IMPORT"],
+						values = function()
+							return addon.Skin:GetList(currentID)
+						end,
+						sorting = function()
+							return addon.Skin:GetOrder(currentID)
+						end,
+						set = function(_, value)
+							copyFrom(value, "icon_border")
+							copyFrom(value, "icon_text")
+
+							addon.Fonts:UpdateIconFont("wip", wip)
+							addon.Fonts:UpdateIconFont(currentID)
+
+							addon.SkinDesigner:UpdatePreview()
+						end,
+					},
+					spacer_1 = {
+						order = 0.2,
+						type = "description",
+						name = " ",
+					},
 					border = {
 						order = 1,
 						type = "group",
@@ -816,28 +866,6 @@ function addon.SkinDesigner:GetOptionsTable(order)
 							end
 						end,
 						args = {
-							copy = {
-								order = 0.1,
-								type = "select",
-								name = L["IMPORT"],
-								values = function()
-									return addon.Skin:GetList(currentID)
-								end,
-								sorting = function()
-									return addon.Skin:GetOrder(currentID)
-								end,
-								set = function(_, value)
-									copyFrom(value, "icon_border")
-									copyFrom(value, "icon_text")
-
-									addon.SkinDesigner:UpdatePreview()
-								end,
-							},
-							spacer_1 = {
-								order = 0.2,
-								type = "description",
-								name = " ",
-							},
 							asset = {
 								order = 1,
 								type = "select",
@@ -896,7 +924,9 @@ function addon.SkinDesigner:GetOptionsTable(order)
 								saveChanges("icon_text")
 
 								addon.Fonts:UpdateIconFont("wip", wip)
-								addon.SkinDesigner:UpdatePreview()
+								addon.Fonts:UpdateIconFont(currentID)
+
+							addon.SkinDesigner:UpdatePreview()
 							end
 						end,
 						disabled = isDefaultSkin,
@@ -940,6 +970,9 @@ function addon.SkinDesigner:GetOptionsTable(order)
 										color[1], color[2], color[3] = r, g, b
 
 										saveChanges("icon_text")
+
+										addon.Fonts:UpdateIconFont("wip", wip)
+										addon.Fonts:UpdateIconFont(currentID)
 
 										addon.SkinDesigner:UpdatePreview()
 									end
