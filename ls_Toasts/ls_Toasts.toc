@@ -1,6 +1,6 @@
 ## Interface: 16001, 120107
 ## Author: lightspark
-## Version: 120107.02
+## Version: 120107.03
 ## Title: LS: |cff1cd3a2Toasts|r
 ## Notes: Better toasts, cheers!
 ## IconTexture: Interface\AddOns\ls_Toasts\assets\logo-64
@@ -26,6 +26,20 @@ core\core.lua
 core\defaults.lua
 core\modernize.lua
 core\lsm.lua
+
+locales\enUS.lua
+locales\deDE.lua
+locales\esES.lua
+locales\esMX.lua
+locales\frFR.lua
+locales\itIT.lua
+locales\koKR.lua
+locales\ptBR.lua
+locales\ruRU.lua
+locales\zhCN.lua
+locales\zhTW.lua
+locales\_post.lua
+
 core\components\anchor.lua
 core\components\animatedtext.lua
 core\components\arrows.lua
@@ -43,19 +57,6 @@ core\ie.lua
 core\manager.lua
 core\skin.lua
 core\system.lua
-
-locales\enUS.lua
-locales\deDE.lua
-locales\esES.lua
-locales\esMX.lua
-locales\frFR.lua
-locales\itIT.lua
-locales\koKR.lua
-locales\ptBR.lua
-locales\ruRU.lua
-locales\zhCN.lua
-locales\zhTW.lua
-locales\_post.lua
 
 skins\default.lua
 skins\beautycase.lua

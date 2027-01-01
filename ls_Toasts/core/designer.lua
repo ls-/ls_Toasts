@@ -11,20 +11,22 @@ local m_round = _G.math.round
 
 -- Mine
 local STRATAS = {
-	[1] = "BACKGROUND",
-	[2] = "LOW",
-	[3] = "MEDIUM",
-	[4] = "HIGH",
-	[5] = "DIALOG",
+	BACKGROUND = "BACKGROUND",
+	LOW = "LOW",
+	MEDIUM = "MEDIUM",
+	HIGH = "HIGH",
+	DIALOG = "DIALOG",
 }
 
-local STRATA_INDICES ={
-	["BACKGROUND"] = 1,
-	["LOW"] = 2,
-	["MEDIUM"] = 3,
-	["HIGH"] = 4,
-	["DIALOG"] = 5,
+local STRATAS_SORTING ={"BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG"}
+
+local H_ALIGNMENTS = {
+	LEFT = _G.HUD_EDIT_MODE_SETTING_ENCOUNTER_EVENTS_ICON_DIRECTION_LEFT,
+	CENTER = L["CENTER"],
+	RIGHT = _G.HUD_EDIT_MODE_SETTING_ENCOUNTER_EVENTS_ICON_DIRECTION_RIGHT,
 }
+
+local H_ALIGNMENTS_SORTING = {"LEFT", "CENTER", "RIGHT"}
 
 local function isValidAsset(v)
 	return v == "" or v == 0 or C_UIFileAsset.IsKnownFile(v)
@@ -172,11 +174,11 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				type = "select",
 				name = L["STRATA"],
 				values = STRATAS,
+				sorting = STRATAS_SORTING,
 				get = function()
-					return STRATA_INDICES[C.db.profile.strata]
+					return C.db.profile.strata
 				end,
 				set = function(_, value)
-					value = STRATAS[value]
 					C.db.profile.strata = value
 
 					addon.Anchor:RefreshStrata()
@@ -268,8 +270,19 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				type = "description",
 				name = " ",
 			},
-			selector = {
+			info = {
 				order = 21,
+				type = "description",
+				name = L["DESIGNER_USAGE_INFO"]:format(_G.MAINMENU_BUTTON, _G.HUD_EDIT_MODE_MENU),
+				fontSize = "medium",
+			},
+			spacer_3 = {
+				order = 30,
+				type = "description",
+				name = " ",
+			},
+			selector = {
+				order = 31,
 				type = "select",
 				name = L["SKIN"],
 				values = function()
@@ -288,13 +301,13 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				end,
 			},
 			copy = {
-				order = 22,
+				order = 32,
 				type = "execute",
 				name = L["COPY"],
 				func = showNewPopup,
 			},
 			delete = {
-				order = 23,
+				order = 33,
 				type = "execute",
 				name = L["DELETE"],
 				func = function()
@@ -310,7 +323,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 			},
 			preview = {
-				order = 24,
+				order = 34,
 				type = "execute",
 				name = _G.PREVIEW,
 				func = function()
@@ -337,7 +350,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -353,12 +366,12 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					asset = {
-						order = 1,
+						order = 3,
 						type = "select",
 						name = L["TEXTURE"],
 						width = 1.25,
@@ -369,19 +382,19 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					size = {
-						order = 2,
+						order = 4,
 						type = "range",
 						name = L["SIZE"],
 						min = 1, max = 32, step = 1,
 					},
 					offset = {
-						order = 3,
+						order = 5,
 						type = "range",
 						name = _G.HUD_EDIT_MODE_SETTING_PERSONAL_RESOURCE_DISPLAY_PADDING,
 						min = -16, max = 16, step = 1,
 					},
 					color = {
-						order = 4,
+						order = 6,
 						type = "color",
 						name = L["DEFAULT_COLOR"],
 						get = function()
@@ -420,7 +433,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -436,12 +449,12 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					asset = {
-						order = 1,
+						order = 3,
 						type = "input",
 						name = L["TEXTURE"],
 						width = "full",
@@ -462,17 +475,17 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					tile_h = {
-						order = 2,
+						order = 4,
 						type = "toggle",
 						name = L["TILING_H"],
 					},
 					tile_v = {
-						order = 3,
+						order = 5,
 						type = "toggle",
 						name = L["TILING_V"],
 					},
 					color = {
-						order = 4,
+						order = 6,
 						type = "color",
 						name = L["DEFAULT_COLOR"],
 						hasAlpha = true,
@@ -515,7 +528,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -535,12 +548,12 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					asset = {
-						order = 1,
+						order = 3,
 						type = "select",
 						name = L["FONT"],
 						dialogControl = "LSM30_Font",
@@ -549,24 +562,31 @@ function addon.SkinDesigner:GetOptionsTable(order)
 							return LibStub("LibSharedMedia-3.0"):IsValid("font", wip.title.asset) and wip.title.asset or LibStub("LibSharedMedia-3.0"):GetDefault("font")
 						end,
 					},
+					alignment_h = {
+						order = 4,
+						type = "select",
+						name = L["H_ALIGNMENT"],
+						values = H_ALIGNMENTS,
+						sorting = H_ALIGNMENTS_SORTING,
+					},
 					size = {
-						order = 2,
+						order = 5,
 						type = "range",
 						name = L["SIZE"],
 						min = 8, max = 18, step = 1,
 					},
 					outline = {
-						order = 3,
+						order = 6,
 						type = "toggle",
 						name = L["TEXT_OUTLINE"],
 					},
 					shadow = {
-						order = 4,
+						order = 7,
 						type = "toggle",
 						name = L["TEXT_SHADOW"],
 					},
 					color = {
-						order = 5,
+						order = 8,
 						type = "color",
 						name = L["DEFAULT_COLOR"],
 						get = function()
@@ -584,7 +604,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					bg = {
-						order = 6,
+						order = 9,
 						type = "group",
 						name = _G.HUD_EDIT_MODE_SETTING_ENCOUNTER_EVENTS_BACKGROUND,
 						inline = true,
@@ -677,7 +697,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -697,12 +717,12 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					asset = {
-						order = 1,
+						order = 3,
 						type = "select",
 						name = L["FONT"],
 						dialogControl = "LSM30_Font",
@@ -711,24 +731,31 @@ function addon.SkinDesigner:GetOptionsTable(order)
 							return LibStub("LibSharedMedia-3.0"):IsValid("font", wip.text.asset) and wip.text.asset or LibStub("LibSharedMedia-3.0"):GetDefault("font")
 						end,
 					},
+					alignment_h = {
+						order = 4,
+						type = "select",
+						name = L["H_ALIGNMENT"],
+						values = H_ALIGNMENTS,
+						sorting = H_ALIGNMENTS_SORTING,
+					},
 					size = {
-						order = 2,
+						order = 5,
 						type = "range",
 						name = L["SIZE"],
 						min = 8, max = 18, step = 1,
 					},
 					outline = {
-						order = 3,
+						order = 6,
 						type = "toggle",
 						name = L["TEXT_OUTLINE"],
 					},
 					shadow = {
-						order = 4,
+						order = 7,
 						type = "toggle",
 						name = L["TEXT_SHADOW"],
 					},
 					color = {
-						order = 5,
+						order = 8,
 						type = "color",
 						name = L["DEFAULT_COLOR"],
 						get = function()
@@ -746,7 +773,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					bg = {
-						order = 6,
+						order = 9,
 						type = "group",
 						name = _G.HUD_EDIT_MODE_SETTING_ENCOUNTER_EVENTS_BACKGROUND,
 						inline = true,
@@ -824,7 +851,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -844,12 +871,12 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					border = {
-						order = 1,
+						order = 3,
 						type = "group",
 						name = _G.EMBLEM_BORDER,
 						inline = true,
@@ -910,7 +937,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						},
 					},
 					text = {
-						order = 2,
+						order = 4,
 						type = "group",
 						name = L["TEXT"],
 						inline = true,
@@ -1002,7 +1029,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -1018,23 +1045,23 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					enabled = {
-						order = 1,
+						order = 3,
 						type = "toggle",
 						name = _G.SHOW,
 					},
 					offset_x = {
-						order = 2,
+						order = 4,
 						type = "range",
 						name = L["OFFSET_X"],
 						min = 0, max = 10, step = 1,
 					},
 					color = {
-						order = 4,
+						order = 5,
 						type = "color",
 						name = L["DEFAULT_COLOR"],
 						get = function()
@@ -1073,7 +1100,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -1089,17 +1116,17 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					enabled = {
-						order = 1,
+						order = 3,
 						type = "toggle",
 						name = _G.SHOW,
 					},
 					topleft = {
-						order = 2,
+						order = 4,
 						type = "group",
 						name = "#1",
 						inline = true,
@@ -1150,7 +1177,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						},
 					},
 					topright = {
-						order = 3,
+						order = 5,
 						type = "group",
 						name = "#2",
 						inline = true,
@@ -1201,7 +1228,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						},
 					},
 					bottomright = {
-						order = 4,
+						order = 6,
 						type = "group",
 						name = "#3",
 						inline = true,
@@ -1260,7 +1287,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 				args = {
 					copy = {
-						order = 0.1,
+						order = 1,
 						type = "select",
 						name = L["IMPORT"],
 						values = function()
@@ -1277,12 +1304,12 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						end,
 					},
 					spacer_1 = {
-						order = 0.2,
+						order = 2,
 						type = "description",
 						name = " ",
 					},
 					border = {
-						order = 1,
+						order = 3,
 						type = "group",
 						name = _G.EMBLEM_BORDER,
 						inline = true,
@@ -1343,7 +1370,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 						},
 					},
 					position = {
-						order = 2,
+						order = 4,
 						type = "group",
 						name = L["POSITION"],
 						inline = true,

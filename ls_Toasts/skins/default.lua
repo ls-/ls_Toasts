@@ -19,6 +19,7 @@ addon.Skin:Register("default", {
 		flags = "",
 		shadow = true,
 		outline = false,
+		alignment_h = "CENTER",
 		color = {1, 0.82, 0},
 	},
 	title_bg = {
@@ -33,6 +34,7 @@ addon.Skin:Register("default", {
 		flags = "",
 		shadow = true,
 		outline = false,
+		alignment_h = "CENTER",
 		color = {1, 1, 1},
 	},
 	text_bg = {

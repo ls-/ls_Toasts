@@ -314,9 +314,8 @@ do
 					end
 				end
 
-				local scale = config.scale
-				local xStep = m_round(224 * scale + config.growth_offset_x)
-				local yStep = m_round(48 * scale + config.growth_offset_y)
+				local xStep = 224 + config.growth_offset_x
+				local yStep = 48 + config.growth_offset_y
 
 				for i, toast in ipairs(active) do
 					if config.growth_direction == "DOWN" then
@@ -435,7 +434,7 @@ do
 					return C.db.profile.layouts[layoutName].anchors[index].scale
 				end,
 				set = function(layoutName, value)
-					value = m_floor((value + 0.005) * 100) / 100
+					value = m_round(value, 2)
 					if C.db.profile.layouts[layoutName].anchors[index].scale ~= value then
 						C.db.profile.layouts[layoutName].anchors[index].scale = value
 
@@ -522,7 +521,7 @@ do
 						anchor:DeferredRefreshQueue()
 					end
 				end,
-				minValue = 4,
+				minValue = 2,
 				maxValue = 48,
 				valueStep = 1,
 			},
@@ -541,7 +540,7 @@ do
 						anchor:DeferredRefreshQueue()
 					end
 				end,
-				minValue = 4,
+				minValue = 2,
 				maxValue = 48,
 				valueStep = 1,
 			},
