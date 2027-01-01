@@ -270,8 +270,19 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				type = "description",
 				name = " ",
 			},
-			selector = {
+			info = {
 				order = 21,
+				type = "description",
+				name = L["DESIGNER_USAGE_INFO"]:format(_G.MAINMENU_BUTTON, _G.HUD_EDIT_MODE_MENU),
+				fontSize = "medium",
+			},
+			spacer_3 = {
+				order = 30,
+				type = "description",
+				name = " ",
+			},
+			selector = {
+				order = 31,
 				type = "select",
 				name = L["SKIN"],
 				values = function()
@@ -290,13 +301,13 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				end,
 			},
 			copy = {
-				order = 22,
+				order = 32,
 				type = "execute",
 				name = L["COPY"],
 				func = showNewPopup,
 			},
 			delete = {
-				order = 23,
+				order = 33,
 				type = "execute",
 				name = L["DELETE"],
 				func = function()
@@ -312,7 +323,7 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				disabled = isDefaultSkin,
 			},
 			preview = {
-				order = 24,
+				order = 34,
 				type = "execute",
 				name = _G.PREVIEW,
 				func = function()
