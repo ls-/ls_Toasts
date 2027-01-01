@@ -11,20 +11,14 @@ local m_round = _G.math.round
 
 -- Mine
 local STRATAS = {
-	[1] = "BACKGROUND",
-	[2] = "LOW",
-	[3] = "MEDIUM",
-	[4] = "HIGH",
-	[5] = "DIALOG",
+	BACKGROUND = "BACKGROUND",
+	LOW = "LOW",
+	MEDIUM = "MEDIUM",
+	HIGH = "HIGH",
+	DIALOG = "DIALOG",
 }
 
-local STRATA_INDICES ={
-	["BACKGROUND"] = 1,
-	["LOW"] = 2,
-	["MEDIUM"] = 3,
-	["HIGH"] = 4,
-	["DIALOG"] = 5,
-}
+local STRATAS_SORTING ={"BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG"}
 
 local function isValidAsset(v)
 	return v == "" or v == 0 or C_UIFileAsset.IsKnownFile(v)
@@ -172,11 +166,11 @@ function addon.SkinDesigner:GetOptionsTable(order)
 				type = "select",
 				name = L["STRATA"],
 				values = STRATAS,
+				sorting = STRATAS_SORTING,
 				get = function()
-					return STRATA_INDICES[C.db.profile.strata]
+					return C.db.profile.strata
 				end,
 				set = function(_, value)
-					value = STRATAS[value]
 					C.db.profile.strata = value
 
 					addon.Anchor:RefreshStrata()
