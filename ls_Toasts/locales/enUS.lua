@@ -171,3 +171,7 @@ L["USE_RARITY_COLORS"] = "Use Rarity Colors"
 L["VFX"] = "Visual Effects"
 L["YOU_LOST"] = "You Lost"
 L["YOU_RECEIVED"] = "You Received"
+
+
+L["CENTER"] = "Center"
+L["H_ALIGNMENT"] = "Horiz. Alignment"

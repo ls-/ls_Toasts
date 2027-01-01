@@ -161,6 +161,7 @@ function addon.Skin:Apply(toast, skin)
 	local title = toast.Title
 	title:SetFontObject(addon.Fonts:GetTitleFont(skin.id))
 	title:SetTextColor(unpack(skin.title.color))
+	title:SetJustifyH(skin.title.alignment_h)
 
 	toast:SetTitleBackgroundTexture(skin.title_bg.asset, skin.title_bg.tile_h, skin.title_bg.tile_v)
 	toast:SetTitleBackgroundColor(unpack(skin.title_bg.color))
@@ -169,6 +170,7 @@ function addon.Skin:Apply(toast, skin)
 	local text = toast.Text
 	text:SetFontObject(addon.Fonts:GetTextFont(skin.id))
 	text:SetTextColor(unpack(skin.text.color))
+	text:SetJustifyH(skin.text.alignment_h)
 
 	-- .TextBackground
 	toast:SetTextBackgroundTexture(skin.text_bg.asset, skin.text_bg.tile_h, skin.text_bg.tile_v)
