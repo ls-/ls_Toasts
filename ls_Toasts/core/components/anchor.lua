@@ -522,7 +522,7 @@ do
 						anchor:DeferredRefreshQueue()
 					end
 				end,
-				minValue = 4,
+				minValue = 2,
 				maxValue = 48,
 				valueStep = 1,
 			},
@@ -541,7 +541,7 @@ do
 						anchor:DeferredRefreshQueue()
 					end
 				end,
-				minValue = 4,
+				minValue = 2,
 				maxValue = 48,
 				valueStep = 1,
 			},
