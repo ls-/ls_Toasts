@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 120107.03
+
+- Added options to adjust horizontal justification of the title and text.
+- Added skin designer instructions to the "Appearance" panel.
+
 ## Version 120107.02
 
 - Completely reworked skins.
